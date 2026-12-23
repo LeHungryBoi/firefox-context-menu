@@ -93,7 +93,8 @@ export function analyzeScenario(scenario, hiddenIds) {
   return { autoHidden, leading, pairs };
 }
 
-/* Union across all scenarios for the CSS cleanup rules. */
+/* Union across all scenarios for the preview: which separators are
+   auto-hidden under default prefs (ghosts). */
 export function analyzeSeparators(hiddenIds) {
   const autoHidden = new Set();
   const leading = new Set();
@@ -105,4 +106,77 @@ export function analyzeSeparators(hiddenIds) {
     for (const pair of result.pairs) pairs.set(pair.keep + ">" + pair.extra, pair);
   }
   return { autoHidden, leading: [...leading], pairs: [...pairs.values()] };
+}
+
+const SAFE_ID = /^[A-Za-z][A-Za-z0-9_-]*$/;
+
+/* contexts ["all"] = runtime/pref-gated (Sync's Send to Device, spell
+   suggestions, extensions, ...): may or may not be visible at runtime. */
+function isConditional(node) {
+  return Array.isArray(node.contexts) && node.contexts.length === 1 && node.contexts[0] === "all";
+}
+function visibleInScenario(node, scenario) {
+  return Array.isArray(node.contexts) && node.contexts.includes(scenario);
+}
+function canBeVisibleInScenario(node, scenario) {
+  return visibleInScenario(node, scenario) || isConditional(node);
+}
+
+/* Conservative plan for the CSS cleanup rules. Unlike analyzeScenario (which
+   models default prefs for the preview ghosts), this treats every
+   runtime-conditional node as "could be hidden", so rules are emitted for
+   every separator pair / leading separator that could turn into a leftover
+   in any runtime combination (Sync items, extensions, prefs). */
+export function cleanupRules(hiddenIds) {
+  const nodes = MENU_DATA.nodes;
+  const leading = [];
+  const leadingSeen = new Set();
+  const pairs = [];
+  const pairSeen = new Set();
+
+  const usable = (id) => !!id && SAFE_ID.test(id) && !hiddenIds.has(id);
+
+  for (const scenario of SCENARIOS) {
+    /* Separators never block adjacency. Any other node can be out of the way
+       in this scenario if we hide it or it is not unconditionally visible
+       here (other-context or runtime-conditional). */
+    const hideable = (node) =>
+      node.type === "separator" || (node.id && hiddenIds.has(node.id)) || !visibleInScenario(node, scenario);
+
+    for (let j = 0; j < nodes.length; j++) {
+      const extra = nodes[j];
+      if (extra.type !== "separator" || !usable(extra.id) || !canBeVisibleInScenario(extra, scenario)) continue;
+
+      let beforeHidden = true;
+      for (let x = 0; x < j; x++) {
+        if (!hideable(nodes[x])) {
+          beforeHidden = false;
+          break;
+        }
+      }
+      if (beforeHidden && !leadingSeen.has(extra.id)) {
+        leadingSeen.add(extra.id);
+        leading.push(extra.id);
+      }
+
+      for (let i = 0; i < j; i++) {
+        const keep = nodes[i];
+        if (keep.type !== "separator" || !usable(keep.id) || !canBeVisibleInScenario(keep, scenario)) continue;
+        const key = keep.id + ">" + extra.id;
+        if (pairSeen.has(key)) continue;
+        let betweenHidden = true;
+        for (let x = i + 1; x < j; x++) {
+          if (!hideable(nodes[x])) {
+            betweenHidden = false;
+            break;
+          }
+        }
+        if (betweenHidden) {
+          pairSeen.add(key);
+          pairs.push({ keep: keep.id, extra: extra.id });
+        }
+      }
+    }
+  }
+  return { leading, pairs };
 }

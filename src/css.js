@@ -2,7 +2,7 @@
 
 import { getNode, isCheckLike, MENU_DATA } from "./menu-model.js";
 import { DEFAULT_SEP_STYLE, hasSeparatorLabel } from "./state.js";
-import { analyzeSeparators } from "./separators.js";
+import { cleanupRules } from "./separators.js";
 
 const MENU_SELECTOR = "#contentAreaContextMenu";
 const TRANSPARENT_SVG = 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\'/%3E")';
@@ -143,7 +143,7 @@ export function generateCSS(state) {
     const safeIds = hiddenIds.filter((id) => /^[A-Za-z][A-Za-z0-9_-]*$/.test(id));
     const H = `:is(${safeIds.map((id) => "#" + id).join(", ")})`;
     const VISITEM = `:is(menuitem, menu, menugroup):not([hidden]):not(${H})`;
-    const plan = analyzeSeparators(new Set(hiddenIds));
+    const plan = cleanupRules(new Set(hiddenIds));
 
     lines.push("/* Leftover separators: re-run Firefox's separator cleanup on the remaining visible items */");
     /* Trailing: any separator with no visible item after it. */

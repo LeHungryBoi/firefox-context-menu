@@ -1,4 +1,5 @@
-/* Generates a paste-able PowerShell script that writes userChrome.css and enables the stylesheet pref. */
+/* Generates the deploy script: a readable version (shown in the dialog) and a
+   single-line gzip-packed -EncodedCommand invocation for the clipboard. */
 
 function utf16leBase64(text) {
   const bytes = new Uint8Array(text.length * 2);
@@ -15,23 +16,17 @@ function utf16leBase64(text) {
   return btoa(binary);
 }
 
-/* Wraps the readable script in a single-line `-EncodedCommand` invocation.
-   Multi-line pastes into the PowerShell console can stay stuck in PSReadLine's
-   >> continuation editor and never run on Enter; one line always executes. */
-export function encodePowerShell(script) {
-  return `powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${utf16leBase64(script)}`;
+async function gzipBase64(text) {
+  const stream = new Blob([new TextEncoder().encode(text)]).stream().pipeThrough(new CompressionStream("gzip"));
+  const packed = new Uint8Array(await new Response(stream).arrayBuffer());
+  return btoa(String.fromCharCode.apply(null, packed));
 }
 
-export function generatePowerShell(css) {
-  const cssBlock = css.endsWith("\n") ? css : css + "\n";
-  return `# Firefox Context Menu Editor — deploy script
-# Paste into PowerShell and press Enter, then restart Firefox.
-$ErrorActionPreference = 'Stop'
-$css = @'
-${cssBlock}
-'@
-
-$fxRoot = Join-Path $env:APPDATA 'Mozilla\\Firefox'
+/* Shared deploy logic: finds Firefox profile(s), writes chrome/userChrome.css
+   and enables toolkit.legacyUserProfileCustomizations.stylesheets in user.js.
+   Expects $css to hold the stylesheet text. */
+function deployBody() {
+  return `$fxRoot = Join-Path $env:APPDATA 'Mozilla\\Firefox'
 $profiles = New-Object System.Collections.Generic.List[string]
 function Add-ProfilePath([string]$rel) {
   if (-not $rel) { return }
@@ -90,4 +85,36 @@ foreach ($profile in $profiles) {
 }
 Write-Host 'Done. Restart Firefox to load the new context menu.' -ForegroundColor Cyan
 `;
+}
+
+/* Readable script, shown in the deploy dialog for reference. */
+export function generatePowerShell(css) {
+  const cssBlock = css.endsWith("\n") ? css : css + "\n";
+  return `# Firefox Context Menu Editor — deploy script
+# Paste into PowerShell and press Enter, then restart Firefox.
+$ErrorActionPreference = 'Stop'
+$css = @'
+${cssBlock}
+'@
+
+${deployBody()}`;
+}
+
+/* Single-line command for the clipboard, wrapped in -EncodedCommand: one line
+   always runs on Enter (multi-line pastes can stay stuck in PSReadLine's >>
+   continuation editor). The CSS is gzip+base64 packed inside the script so the
+   command stays short even with large cleanup rule sets. */
+export async function buildDeployCommand(css) {
+  const packed = await gzipBase64(css);
+  const script = `# Firefox Context Menu Editor — deploy script
+$ErrorActionPreference = 'Stop'
+$gz = [Convert]::FromBase64String('${packed}')
+$ms = New-Object IO.MemoryStream(,$gz)
+$ds = New-Object IO.Compression.GZipStream($ms, [IO.Compression.CompressionMode]::Decompress)
+$sr = New-Object IO.StreamReader($ds, [Text.Encoding]::UTF8)
+$css = $sr.ReadToEnd()
+$sr.Dispose(); $ds.Dispose(); $ms.Dispose()
+
+${deployBody()}`;
+  return `powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${utf16leBase64(script)}`;
 }

@@ -85,9 +85,10 @@ re-runs that cleanup at runtime with position-independent `:has()` rules
 (they keep working when extensions inject their own items), and the preview
 shows the auto-hidden separators as ghosts with a tooltip.
 
-The copied command is the readable deploy script Base64-encoded and run via
-`powershell -EncodedCommand`, so it pastes and executes in one go (the dialog
-shows the readable script for reference). It writes `chrome/userChrome.css` into your Firefox
+The copied command is the deploy script Base64-encoded and run via
+`powershell -EncodedCommand`, so it pastes and executes in one go (the CSS is
+gzip-packed inside the script to keep the line short; the dialog shows the
+readable script for reference). It writes `chrome/userChrome.css` into your Firefox
 profile(s), enables `toolkit.legacyUserProfileCustomizations.stylesheets`
 via `user.js`, and asks you to restart Firefox. **Copy CSS** /
 **Download userChrome.css** are available for manual deployment instead.

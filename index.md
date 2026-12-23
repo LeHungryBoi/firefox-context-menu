@@ -190,7 +190,11 @@ for default prefs, per context scenario:
   SingleFile at the bottom of the menu do not break them): a trailing rule,
   per-separator leading rules, and `keep`/`extra` duplicate rules that hide
   `extra` only while `keep` is visible with no visible item between them.
-  Each context therefore keeps exactly the separators it still needs.
+  Rule generation is conservative about runtime-conditional items
+  (`contexts: ["all"]`: Sync's Send to Device, prefs, extensions, …): they
+  may appear or vanish at runtime, so `keep`/`extra` pairs are emitted for
+  every combination that could leave a duplicate. Each context therefore
+  keeps exactly the separators it still needs.
 - Left-clicking an item selects it (clicking the selected item again
   deselects); right-clicking hides or restores it (the native context menu is
   intercepted). Clicking a separator selects it; right-clicking hides it.

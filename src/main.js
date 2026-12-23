@@ -3,7 +3,7 @@
 import { renderMenu } from "./preview.js";
 import { renderSelectionInspector, initStyleControls, syncStyleInputs } from "./inspector.js";
 import { generateCSS } from "./css.js";
-import { generatePowerShell, encodePowerShell } from "./powershell.js";
+import { generatePowerShell, buildDeployCommand } from "./powershell.js";
 import { copyText, downloadFile, showToast } from "./clipboard.js";
 import { MENU_DATA, searchItems } from "./menu-model.js";
 import { el } from "./dom.js";
@@ -91,7 +91,7 @@ function initButtons() {
   document.getElementById("btn-copy").addEventListener("click", async () => {
     const css = generateCSS(getState());
     const script = generatePowerShell(css);
-    const command = encodePowerShell(script);
+    const command = await buildDeployCommand(css);
     scriptOutput.value = command;
     const readable = document.getElementById("script-readable");
     if (readable) readable.textContent = script;
