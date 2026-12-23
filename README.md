@@ -72,7 +72,9 @@ node scripts/simulate.mjs --css > "<profile>/chrome/userChrome.css"
 ```
 
 `test-page.html` is a minimal right-click target page (plain text, link,
-image, text input) for manually checking each context menu after a restart.
+image, text input, fake `<video>` — no media file needed, Firefox still
+opens the full media menu with real separators) for manually checking each
+context menu after a restart.
 Keep in mind: the separator between the builtin menu block and installed
 extensions (e.g. SingleFile) is intentional and must stay.
 
