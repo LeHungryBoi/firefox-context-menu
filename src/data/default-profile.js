@@ -3,9 +3,10 @@
    `state` object in an Export JSON file, so an exported file can be
    pasted in here to make it the new default. */
 
-// Preset "Link" icon (see PRESETS in icons.js).
-const LINK_ICON =
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5 9.5 6.5"/><path d="M5.2 7.2 3.9 8.5a2.4 2.4 0 0 0 3.4 3.4l1.3-1.3M10.8 8.8l1.3-1.3a2.4 2.4 0 0 0-3.4-3.4L7.4 5.4"/></svg>`;
+import { PRESETS } from "../icons.js";
+
+/* Reuse a preset icon by id (see PRESETS in icons.js). */
+const P = (id) => PRESETS.find((preset) => preset.id === id).svg;
 
 export const DEFAULT_PROFILE = {
   scenario: "page",
@@ -26,11 +27,55 @@ export const DEFAULT_PROFILE = {
   },
   icons: {
     // Link context: "Open Link in …" items get the Link icon.
-    "context-openlinkintab": LINK_ICON, // Open Link in New Tab
-    "context-openlink": LINK_ICON, // Open Link in New Window
-    "context-openlinkprivate": LINK_ICON, // Open Link in New Private Window
-    "context-openlinkinusercontext-menu": LINK_ICON, // Open Link in New Container Tab
-    "context-openlinkinsplitview": LINK_ICON, // Open Link in Split View
+    "context-openlinkintab": P("link"), // Open Link in New Tab
+    "context-openlink": P("link"), // Open Link in New Window
+    "context-openlinkprivate": P("link"), // Open Link in New Private Window
+    "context-openlinkinusercontext-menu": P("link"), // Open Link in New Container Tab
+    "context-openlinkinsplitview": P("link"), // Open Link in Split View
+
+    // Editing commons (selection + editable fields)
+    "context-copy": P("copy"), // Copy
+    "context-cut": P("cut"), // Cut
+    "context-paste": P("paste"), // Paste
+    "context-undo": P("undo"), // Undo
+    "context-redo": P("redo"), // Redo
+    "context-delete": P("trash"), // Delete
+
+    // Save family
+    "context-savepage": P("save"), // Save Page As…
+    "context-savelink": P("save"), // Save Link As…
+    "context-saveimage": P("save"), // Save Image As…
+    "context-savevideo": P("save"), // Save Video As…
+    "context-saveaudio": P("save"), // Save Audio As…
+
+    // Screenshot family
+    "context-take-screenshot": P("screenshot"), // Take Screenshot
+    "context-video-saveimage": P("screenshot"), // Take Snapshot…
+
+    // Copy-a-link variants
+    "context-copylink": P("link"), // Copy Link
+    "context-copy-link-to-highlight": P("link"), // Copy Link to Highlight
+    "context-copy-clean-link-to-highlight": P("link"), // Copy Clean Link to Highlight
+    "context-copyvideourl": P("link"), // Copy Video Link
+    "context-copyaudiourl": P("link"), // Copy Audio Link
+    "context-bookmarklink": P("bookmark"), // Bookmark Link…
+
+    // Open / view media
+    "context-viewimage": P("image"), // Open Image in New Tab
+    "context-viewvideo": P("video"), // Open Video in New Tab
+    "context-copyimage": P("copy"), // Copy Image
+
+    // Search / translate / print
+    "context-searchselect": P("search"), // Search Google for “…”
+    "context-translate-selection": P("translate"), // Translate Selection…
+    "context-print-selection": P("print"), // Print Selection…
+
+    // Media playback (loop / PiP are checkbox items — CSS skips their icons)
+    "context-media-play": P("play"), // Play
+    "context-media-pause": P("pause"), // Pause
+    "context-media-mute": P("volume-x"), // Mute
+    "context-media-unmute": P("volume"), // Unmute
+    "context-video-fullscreen": P("fullscreen"), // Full Screen
   },
   sepLabels: {},
   sepStyle: { gap: 8, thickness: 1, paddingBlock: null, fontSize: 10, uppercase: true },

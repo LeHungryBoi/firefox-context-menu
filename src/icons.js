@@ -42,6 +42,76 @@ export const PRESETS = [
     name: "Delete",
     svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h11M6 4.5V2.8h4v1.7M4 4.5l.7 9h6.6l.7-9M6.7 7v4M9.3 7v4"/></svg>`,
   },
+  {
+    id: "paste",
+    name: "Paste",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3" width="9" height="11.5" rx="1.5"/><rect x="5.5" y="1.5" width="5" height="3" rx="1"/><path d="M6 8.5h4M6 11h4"/></svg>`,
+  },
+  {
+    id: "cut",
+    name: "Cut",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.6" cy="4.6" r="1.9"/><circle cx="4.6" cy="11.4" r="1.9"/><path d="M6.3 5.9 13.5 12.8M6.3 10.1 13.5 3.2"/></svg>`,
+  },
+  {
+    id: "undo",
+    name: "Undo",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5h6.5a3.5 3.5 0 0 1 0 7H7"/><path d="m6.5 4.5-3 3 3 3"/></svg>`,
+  },
+  {
+    id: "redo",
+    name: "Redo",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 7.5H6a3.5 3.5 0 0 0 0 7h3"/><path d="m9.5 4.5 3 3-3 3"/></svg>`,
+  },
+  {
+    id: "print",
+    name: "Print",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5V2.5h7v3"/><rect x="2.5" y="5.5" width="11" height="5.5" rx="1.5"/><path d="M4.5 9.5v4h7v-4"/></svg>`,
+  },
+  {
+    id: "translate",
+    name: "Translate",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12.5 5.75 3.5l3.25 9"/><path d="M3.75 9h4"/><path d="M9.5 4.5H14"/><path d="M11.75 4.5V12"/></svg>`,
+  },
+  {
+    id: "bookmark",
+    name: "Bookmark",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h6A1.5 1.5 0 0 1 12.5 4v9.5L8 10.75 3.5 13.5V4A1.5 1.5 0 0 1 5 2.5z"/></svg>`,
+  },
+  {
+    id: "image",
+    name: "Image",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="11" height="10" rx="1.5"/><circle cx="6" cy="6.5" r="1.1"/><path d="M3.5 11.5 6 9l2 1.75L10.5 8l2.5 3"/></svg>`,
+  },
+  {
+    id: "video",
+    name: "Video",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M6.5 5.5v5l4-2.5z"/></svg>`,
+  },
+  {
+    id: "play",
+    name: "Play",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5v9L12.5 8z"/></svg>`,
+  },
+  {
+    id: "pause",
+    name: "Pause",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="2" stroke-linecap="round"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg>`,
+  },
+  {
+    id: "volume",
+    name: "Volume",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5v3h2.5L8.5 12.5v-9L5.5 6.5H3z"/><path d="M11 6a3 3 0 0 1 0 4"/></svg>`,
+  },
+  {
+    id: "volume-x",
+    name: "Muted",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5v3h2.5L8.5 12.5v-9L5.5 6.5H3z"/><path d="m10.75 6.5 3.5 3.5M14.25 6.5l-3.5 3.5"/></svg>`,
+  },
+  {
+    id: "fullscreen",
+    name: "Fullscreen",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="context-fill" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5H4A1.5 1.5 0 0 0 2.5 4v2M10 2.5h2A1.5 1.5 0 0 1 13.5 4v2M13.5 10v2a1.5 1.5 0 0 1-1.5 1.5h-2M6 13.5H4A1.5 1.5 0 0 1 2.5 12v-2"/></svg>`,
+  },
 ];
 
 export const NAV_ICONS = {
