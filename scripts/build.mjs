@@ -59,7 +59,15 @@ function writeSingleFile(jsText, cssText) {
     if (!html.includes(marker)) {
       throw new Error(`Injection marker not found in src/index.html: ${marker}`);
     }
-    html = html.replace(marker, replacement);
+    // Use a function replacer: a plain replacement string would interpret
+    // `$'`, `$&`, `` $` ``, `$$` sequences inside the bundled JS/CSS (e.g. the
+    // PowerShell template's regex `'^Default=(.+)$'` contains `$'`).
+    html = html.replace(marker, () => replacement);
+  }
+
+  // Integrity check: the bundle must survive inlining verbatim.
+  if (!html.includes(jsText) || !html.includes(cssText)) {
+    throw new Error("Inlining corrupted the bundled JS/CSS");
   }
 
   mkdirSync(outDir, { recursive: true });
