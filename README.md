@@ -81,9 +81,9 @@ browsers or machines as a JSON file.
 
 Hiding items with CSS bypasses Firefox's own separator cleanup, which would
 leave leading, trailing or stacked separators behind. The generated CSS
-re-runs that cleanup at runtime for every context (`:has()` /
-`:nth-child(… of …)`), and the preview shows the auto-hidden separators as
-ghosts with a tooltip.
+re-runs that cleanup at runtime with position-independent `:has()` rules
+(they keep working when extensions inject their own items), and the preview
+shows the auto-hidden separators as ghosts with a tooltip.
 
 The copied command is the readable deploy script Base64-encoded and run via
 `powershell -EncodedCommand`, so it pastes and executes in one go (the dialog

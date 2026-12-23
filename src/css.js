@@ -130,10 +130,11 @@ export function generateCSS(state) {
 
   /* Hiding items with CSS bypasses Firefox's native separator cleanup
      (nsContextMenu.showHideSeparators), which already ran before the CSS
-     applies — leaving empty/leading/trailing/duplicate separators behind.
+     applies — leaving leading/trailing/duplicate separators behind.
      Re-run that cleanup dynamically on the visible children: `[hidden]`
-     covers Firefox's own hiding, the id list covers ours. Positions are the
-     1-based visible sequence computed from the menu data for every context. */
+     covers Firefox's own hiding, the id list covers ours. The rules are
+     position-independent (no item counting), so extension-injected items
+     anywhere in the menu keep them working. */
   const hiddenItems = hiddenIds.filter((id) => {
     const node = getNode(id);
     return node && node.type !== "separator";
@@ -141,28 +142,25 @@ export function generateCSS(state) {
   if (hiddenItems.length) {
     const safeIds = hiddenIds.filter((id) => /^[A-Za-z][A-Za-z0-9_-]*$/.test(id));
     const H = `:is(${safeIds.map((id) => "#" + id).join(", ")})`;
-    const VIS = `:is(menuitem, menu, menugroup, menuseparator):not([hidden]):not(${H})`;
     const VISITEM = `:is(menuitem, menu, menugroup):not([hidden]):not(${H})`;
     const plan = analyzeSeparators(new Set(hiddenIds));
 
     lines.push("/* Leftover separators: re-run Firefox's separator cleanup on the remaining visible items */");
+    /* Trailing: any separator with no visible item after it. */
     lines.push(`${MENU_SELECTOR} > menuseparator:not(:has(~ ${VISITEM})) {`);
     lines.push("  display: none !important;");
     lines.push("}");
-    for (const k of plan.leadingKs) {
-      if (k === 1) {
-        lines.push(`${MENU_SELECTOR} > menuseparator:nth-child(1 of ${VIS}) {`);
-      } else {
-        lines.push(
-          `${MENU_SELECTOR}:not(:has(> :nth-child(-n+${k - 1} of ${VIS})${VISITEM})) > menuseparator:nth-child(${k} of ${VIS}) {`
-        );
-      }
+    /* Leading: a separator with no visible item before it. */
+    for (const id of plan.leading) {
+      lines.push(`${MENU_SELECTOR}:not(:has(> ${VISITEM} ~ #${id})) > #${id} {`);
       lines.push("  display: none !important;");
       lines.push("}");
     }
-    for (const k of plan.adjacentKs) {
+    /* Duplicate in a run: `keep` is visible and no visible item sits between
+       `keep` and `extra`, so `extra` would just double the line. */
+    for (const { keep, extra } of plan.pairs) {
       lines.push(
-        `${MENU_SELECTOR}:has(> menuseparator:nth-child(${k} of ${VIS})) > menuseparator:nth-child(${k + 1} of ${VIS}) {`
+        `${MENU_SELECTOR}:has(> #${keep}:not([hidden])):not(:has(> #${keep} ~ ${VISITEM} ~ #${extra})) > #${extra} {`
       );
       lines.push("  display: none !important;");
       lines.push("}");

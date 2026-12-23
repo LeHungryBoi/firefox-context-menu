@@ -3,7 +3,9 @@
    leftovers once userChrome.css hides items by id.
 
    Pure data helpers shared by the preview (ghost "auto-hidden" separators)
-   and css.js (dynamic cleanup rules that re-run the cleanup at runtime). */
+   and css.js (dynamic cleanup rules that re-run the cleanup at runtime).
+   The CSS rules are position-independent so extension-injected items
+   (e.g. SingleFile at the bottom of the menu) do not break them. */
 
 import { MENU_DATA } from "./data/menu.js";
 
@@ -36,32 +38,24 @@ export function nativeLayout(scenario) {
   return out;
 }
 
-/* Leftover separators for one scenario once hiddenIds are removed.
-   Returns:
+/* Leftover separators for one scenario once hiddenIds are removed. Returns:
    - autoHidden: Set of separator ids Firefox would hide if it re-ran its
-     cleanup after our CSS hid the items (leading runs, extra separators in a
-     run, trailing runs);
-   - leadingKs: visible-sequence positions (1-based) of separators that can
-     start the menu with no item before them;
-   - adjacentKs: positions K where visible nodes K and K+1 can both be
-     separators (the (K+1)th is then an extra to hide). */
+     cleanup after our CSS hid the items (preview ghosts);
+   - leading: separator ids at the very start with no item before them;
+   - pairs: { keep, extra } separator id pairs for runs of consecutive
+     separators — `keep` is the first of the run, `extra` duplicates it. */
 export function analyzeScenario(scenario, hiddenIds) {
   const visible = nativeLayout(scenario).filter((node) => !(node.id && hiddenIds.has(node.id)));
   const autoHidden = new Set();
-  const leadingKs = [];
-  const adjacentKs = [];
+  const leading = [];
+  const pairs = [];
 
-  let leading = 0;
-  while (leading < visible.length && visible[leading].type === "separator") leading++;
-  for (let i = 0; i < leading; i++) {
-    leadingKs.push(i + 1);
-    if (visible[i].id) autoHidden.add(visible[i].id);
-  }
-
-  for (let i = 1; i < visible.length; i++) {
-    if (visible[i - 1].type === "separator" && visible[i].type === "separator") {
-      adjacentKs.push(i); /* positions i and i+1 (1-based) are both separators */
-      if (visible[i].id) autoHidden.add(visible[i].id);
+  const firstItemIndex = visible.findIndex((node) => node.type !== "separator");
+  const leadingEnd = firstItemIndex === -1 ? visible.length : firstItemIndex;
+  for (let i = 0; i < leadingEnd; i++) {
+    if (visible[i].id) {
+      autoHidden.add(visible[i].id);
+      leading.push(visible[i].id);
     }
   }
 
@@ -73,23 +67,42 @@ export function analyzeScenario(scenario, hiddenIds) {
     if (visible[i].id) autoHidden.add(visible[i].id);
   }
 
-  return { autoHidden, leadingKs, adjacentKs };
+  let i = 0;
+  while (i < visible.length) {
+    if (visible[i].type !== "separator") {
+      i++;
+      continue;
+    }
+    let end = i;
+    while (end < visible.length && visible[end].type === "separator") end++;
+    /* Every ordered pair in the run: if the earlier separator is visible and
+       no visible item sits between the two, the later one is a duplicate.
+       Pairing all of them (not just the run's first) keeps the rule working
+       when an extension inserts an item somewhere inside the run. */
+    for (let a = i; a < end; a++) {
+      for (let b = a + 1; b < end; b++) {
+        const keep = visible[a];
+        const extra = visible[b];
+        if (extra.id) autoHidden.add(extra.id);
+        if (keep.id && extra.id) pairs.push({ keep: keep.id, extra: extra.id });
+      }
+    }
+    i = end;
+  }
+
+  return { autoHidden, leading, pairs };
 }
 
 /* Union across all scenarios for the CSS cleanup rules. */
 export function analyzeSeparators(hiddenIds) {
   const autoHidden = new Set();
-  const leadingKs = new Set();
-  const adjacentKs = new Set();
+  const leading = new Set();
+  const pairs = new Map();
   for (const scenario of SCENARIOS) {
     const result = analyzeScenario(scenario, hiddenIds);
     for (const id of result.autoHidden) autoHidden.add(id);
-    for (const k of result.leadingKs) leadingKs.add(k);
-    for (const k of result.adjacentKs) adjacentKs.add(k);
+    for (const id of result.leading) leading.add(id);
+    for (const pair of result.pairs) pairs.set(pair.keep + ">" + pair.extra, pair);
   }
-  return {
-    autoHidden,
-    leadingKs: [...leadingKs].sort((a, b) => a - b),
-    adjacentKs: [...adjacentKs].sort((a, b) => a - b),
-  };
+  return { autoHidden, leading: [...leading], pairs: [...pairs.values()] };
 }

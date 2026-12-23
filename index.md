@@ -185,10 +185,12 @@ for default prefs, per context scenario:
   (leading / trailing / stacked runs after your hidden items disappear). The
   inspector explains this for the selected separator.
 - The generated `userChrome.css` re-runs Firefox's separator cleanup at
-  runtime: a trailing-separator rule (`:not(:has(~ …))`), leading-run and
-  adjacent-run rules keyed to the visible 1-based positions computed from
-  the menu data for every context (`:nth-child(… of …)`), so each context
-  keeps exactly the separators it still needs.
+  runtime with position-independent rules (`:has()` sibling checks against
+  `[hidden]` and the hidden ids, so extension-injected items such as
+  SingleFile at the bottom of the menu do not break them): a trailing rule,
+  per-separator leading rules, and `keep`/`extra` duplicate rules that hide
+  `extra` only while `keep` is visible with no visible item between them.
+  Each context therefore keeps exactly the separators it still needs.
 - Left-clicking an item selects it (clicking the selected item again
   deselects); right-clicking hides or restores it (the native context menu is
   intercepted). Clicking a separator selects it; right-clicking hides it.
