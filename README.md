@@ -37,6 +37,10 @@ Everything you can edit lives in `src/`, everything generated lives in
 
 - `src/index.html` is the page shell (toolbar, preview stage, inspector,
   deploy dialog). The build inlines the bundled CSS and JS into it.
+- `src/data/default-profile.js` holds the personal default configuration
+  (hidden items, icons, separator labels/style). The editor loads it as its
+  initial state and **Reset changes** restores it; its shape matches the
+  `state` object of an Export JSON file.
 - The logic lives as modular ES modules under `src/`; esbuild bundles them
   into `dist/app.js` / `dist/app.css` **in memory only** and injects both
   into the shell, so the output is a single HTML file with no external

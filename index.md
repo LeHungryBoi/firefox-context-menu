@@ -58,6 +58,7 @@ src/
   state.js            persisted editor state, defaults, localStorage, selection
   menu-model.js       indexes MENU_DATA nodes by id, helpers (getNode, isCheckLike)
   data/menu.js        generated Firefox 162 page context-menu tree (ids, labels, contexts)
+  data/default-profile.js  personal default configuration loaded as the initial/reset state
   preview.js          renders the simulated menu + interactions (hide, select)
   inspector.js        selection inspector + separator style controls
   dom.js              DOM helpers, SVG preview rendering

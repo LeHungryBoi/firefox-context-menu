@@ -1,6 +1,7 @@
 /* Editor state: persisted settings + the current preview selection. */
 
 import { MENU_DATA } from "./data/menu.js";
+import { DEFAULT_PROFILE } from "./data/default-profile.js";
 
 const STORAGE_KEY = "fx-context-menu-editor-v1";
 
@@ -12,7 +13,9 @@ export const DEFAULT_SEP_STYLE = {
   uppercase: true,
 };
 
-export function defaultState() {
+/* Empty baseline, used when validating stored/imported data so partial
+   data never inherits fields from the default profile. */
+function emptyState() {
   return {
     scenario: "page",
     hidden: {},
@@ -20,6 +23,11 @@ export function defaultState() {
     sepLabels: {},
     sepStyle: { ...DEFAULT_SEP_STYLE },
   };
+}
+
+/* The editor's initial / reset state comes from src/data/default-profile.js. */
+export function defaultState() {
+  return normalizeState(DEFAULT_PROFILE);
 }
 
 let state = defaultState();
@@ -58,17 +66,26 @@ export function hasSeparatorLabel(id) {
   return !!(entry && entry.mode && entry.mode !== "none" && entry.value && entry.value.trim());
 }
 
-/* Validates raw saved data (localStorage payload or imported JSON) into a
-   complete state object, falling back to defaults for missing/broken fields. */
+/* Validates raw saved data (localStorage payload, imported JSON or the
+   default profile) into a complete state object, falling back to the empty
+   baseline for missing/broken fields. Objects are copied so callers can
+   never mutate the source data (e.g. DEFAULT_PROFILE). */
 export function normalizeState(saved) {
-  const next = defaultState();
+  const next = emptyState();
   if (!saved || typeof saved !== "object") return next;
   if (typeof saved.scenario === "string" && MENU_DATA.scenarios.some((s) => s.id === saved.scenario)) {
     next.scenario = saved.scenario;
   }
-  if (saved.hidden && typeof saved.hidden === "object") next.hidden = saved.hidden;
-  if (saved.icons && typeof saved.icons === "object") next.icons = saved.icons;
-  if (saved.sepLabels && typeof saved.sepLabels === "object") next.sepLabels = saved.sepLabels;
+  if (saved.hidden && typeof saved.hidden === "object") next.hidden = { ...saved.hidden };
+  if (saved.icons && typeof saved.icons === "object") next.icons = { ...saved.icons };
+  if (saved.sepLabels && typeof saved.sepLabels === "object") {
+    next.sepLabels = Object.fromEntries(
+      Object.entries(saved.sepLabels).map(([id, entry]) => [
+        id,
+        entry && typeof entry === "object" ? { ...entry } : entry,
+      ])
+    );
+  }
   if (saved.sepStyle && typeof saved.sepStyle === "object") {
     const style = saved.sepStyle;
     next.sepStyle = {
