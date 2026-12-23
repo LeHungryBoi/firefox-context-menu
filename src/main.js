@@ -5,7 +5,8 @@ import { renderSelectionInspector, initStyleControls, syncStyleInputs } from "./
 import { generateCSS } from "./css.js";
 import { generatePowerShell } from "./powershell.js";
 import { copyText, downloadFile, showToast } from "./clipboard.js";
-import { MENU_DATA } from "./menu-model.js";
+import { MENU_DATA, searchItems } from "./menu-model.js";
+import { el } from "./dom.js";
 import {
   getState,
   getSelected,
@@ -13,6 +14,8 @@ import {
   loadState,
   saveState,
   resetStoredState,
+  normalizeState,
+  setState,
 } from "./state.js";
 
 function updateGeneratedCSS() {
@@ -125,12 +128,135 @@ function initButtons() {
   });
 }
 
+function scenarioLabel(id) {
+  const sc = MENU_DATA.scenarios.find((s) => s.id === id);
+  return sc ? sc.label : id;
+}
+
+/* Live search: list matching items while typing; picking one switches the
+   preview context if needed, scrolls to the row and flashes a highlight. */
+function initSearch(ctl) {
+  const input = document.getElementById("menu-search");
+  const panel = document.getElementById("search-results");
+  if (!input || !panel) return;
+
+  const close = () => {
+    panel.innerHTML = "";
+    panel.hidden = true;
+  };
+
+  const gotoItem = (item) => {
+    const state = getState();
+    const contexts = item.contexts || [];
+    if (state.scenario !== "all" && !contexts.includes(state.scenario)) {
+      const next =
+        MENU_DATA.scenarios.map((s) => s.id).find((id) => id !== "all" && contexts.includes(id)) || "all";
+      state.scenario = next;
+      saveState();
+      document.getElementById("scenario").value = next;
+    }
+    ctl.select("item", item.id);
+    close();
+    input.value = "";
+    const row = document.querySelector(
+      `[data-item-id="${CSS.escape(item.id)}"], [data-nav-id="${CSS.escape(item.id)}"]`
+    );
+    if (row) {
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+      row.classList.remove("flash");
+      void row.offsetWidth; /* restart the animation if it is already flashing */
+      row.classList.add("flash");
+      setTimeout(() => row.classList.remove("flash"), 1900);
+    }
+  };
+
+  const renderResults = () => {
+    const query = input.value;
+    if (!query.trim()) {
+      close();
+      return;
+    }
+    const items = searchItems(query);
+    panel.innerHTML = "";
+    if (!items.length) {
+      panel.appendChild(el("div", { class: "search-empty", text: "No matching menu items." }));
+    }
+    for (const item of items) {
+      const row = el("button", { type: "button", class: "search-result" });
+      row.appendChild(el("span", { class: "sr-label", text: item.label || item.id }));
+      row.appendChild(el("code", { class: "sr-id", text: item.id || "(no id)" }));
+      const contexts = item.contexts || ["all"];
+      row.appendChild(
+        el("span", {
+          class: "sr-contexts",
+          text: contexts.includes("all") ? "All contexts" : contexts.map(scenarioLabel).join(" · "),
+        })
+      );
+      row.addEventListener("click", () => gotoItem(item));
+      panel.appendChild(row);
+    }
+    panel.hidden = false;
+  };
+
+  input.addEventListener("input", renderResults);
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      const first = panel.querySelector(".search-result");
+      if (first) first.click();
+    } else if (ev.key === "Escape") {
+      input.value = "";
+      close();
+      input.blur();
+    }
+  });
+  document.addEventListener("click", (ev) => {
+    if (!panel.hidden && ev.target !== input && !panel.contains(ev.target)) close();
+  });
+}
+
+/* Settings are auto-saved to localStorage; export/import for backups and
+   moving a configuration between browsers or machines. */
+function initBackup(ctl) {
+  document.getElementById("btn-export").addEventListener("click", () => {
+    const payload = {
+      app: "firefox-context-menu-editor",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      state: getState(),
+    };
+    downloadFile("firefox-context-menu-settings.json", JSON.stringify(payload, null, 2), "application/json");
+    showToast("Settings exported as JSON.");
+  });
+
+  const fileInput = document.getElementById("import-file");
+  document.getElementById("btn-import").addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const raw = parsed && typeof parsed === "object" && parsed.state ? parsed.state : parsed;
+      setState(normalizeState(raw));
+      saveState();
+      document.getElementById("scenario").value = getState().scenario;
+      syncStyleInputs();
+      ctl.refreshAll();
+      showToast("Settings imported.");
+    } catch (err) {
+      showToast("Import failed — that file is not a settings export.");
+    }
+    fileInput.value = "";
+  });
+}
+
 function init() {
   loadState();
   document.getElementById("version-sub").textContent = `Firefox ${MENU_DATA.firefox} · page right-click menu`;
   initScenarioSelect();
   initStyleControls(ctl);
   initButtons();
+  initSearch(ctl);
+  initBackup(ctl);
   ctl.refreshAll();
 }
 

@@ -37,12 +37,7 @@ export const MENU_DATA = {
       "type": "group",
       "id": "context-navigation",
       "contexts": [
-        "page",
-        "link",
-        "image",
-        "video",
-        "selection",
-        "editable"
+        "page"
       ],
       "children": [
         {
@@ -50,12 +45,7 @@ export const MENU_DATA = {
           "id": "context-back",
           "label": "Back",
           "contexts": [
-            "page",
-            "link",
-            "image",
-            "video",
-            "selection",
-            "editable"
+            "page"
           ],
           "iconic": true,
           "builtinIcon": "back"
@@ -65,12 +55,7 @@ export const MENU_DATA = {
           "id": "context-forward",
           "label": "Forward",
           "contexts": [
-            "page",
-            "link",
-            "image",
-            "video",
-            "selection",
-            "editable"
+            "page"
           ],
           "iconic": true,
           "builtinIcon": "forward"
@@ -80,12 +65,7 @@ export const MENU_DATA = {
           "id": "context-reload",
           "label": "Reload",
           "contexts": [
-            "page",
-            "link",
-            "image",
-            "video",
-            "selection",
-            "editable"
+            "page"
           ],
           "iconic": true,
           "builtinIcon": "reload"
@@ -94,14 +74,7 @@ export const MENU_DATA = {
           "type": "item",
           "id": "context-stop",
           "label": "Stop",
-          "contexts": [
-            "page",
-            "link",
-            "image",
-            "video",
-            "selection",
-            "editable"
-          ],
+          "contexts": [],
           "iconic": true,
           "builtinIcon": "stop"
         },
@@ -110,12 +83,7 @@ export const MENU_DATA = {
           "id": "context-bookmarkpage",
           "label": "Bookmark Page…",
           "contexts": [
-            "page",
-            "link",
-            "image",
-            "video",
-            "selection",
-            "editable"
+            "page"
           ],
           "iconic": true,
           "builtinIcon": "bookmarkpage"
@@ -126,12 +94,7 @@ export const MENU_DATA = {
       "type": "separator",
       "id": "context-sep-navigation",
       "contexts": [
-        "page",
-        "link",
-        "image",
-        "video",
-        "selection",
-        "editable"
+        "page"
       ]
     },
     {
@@ -172,7 +135,7 @@ export const MENU_DATA = {
       "id": "spell-no-suggestions",
       "label": "No Spelling Suggestions",
       "contexts": [
-        "all"
+        "editable"
       ]
     },
     {
@@ -180,7 +143,7 @@ export const MENU_DATA = {
       "id": "spell-add-to-dictionary",
       "label": "Add to Dictionary",
       "contexts": [
-        "all"
+        "editable"
       ]
     },
     {
@@ -188,14 +151,14 @@ export const MENU_DATA = {
       "id": "spell-undo-add-to-dictionary",
       "label": "Undo Add To Dictionary",
       "contexts": [
-        "all"
+        "editable"
       ]
     },
     {
       "type": "separator",
       "id": "spell-suggestions-separator",
       "contexts": [
-        "all"
+        "editable"
       ]
     },
     {
@@ -203,7 +166,7 @@ export const MENU_DATA = {
       "id": "context-openlinkincurrent",
       "label": "Open Link",
       "contexts": [
-        "all"
+        "selection"
       ]
     },
     {
@@ -227,7 +190,7 @@ export const MENU_DATA = {
       "id": "context-openlinkinsplitview",
       "label": "Open Link in Split View",
       "contexts": [
-        "all"
+        "link"
       ]
     },
     {
@@ -235,7 +198,7 @@ export const MENU_DATA = {
       "id": "context-openlinkinusercontext-menu",
       "label": "Open Link in New Container Tab",
       "contexts": [
-        "all"
+        "link"
       ]
     },
     {
@@ -257,9 +220,9 @@ export const MENU_DATA = {
     {
       "type": "item",
       "id": "context-openlinksmartwindow",
-      "label": "Open Link in New",
+      "label": "Open Link in New Smart Window",
       "contexts": [
-        "link"
+        "all"
       ]
     },
     {
@@ -267,7 +230,7 @@ export const MENU_DATA = {
       "id": "context-previewlink",
       "label": "Preview Link",
       "contexts": [
-        "all"
+        "link"
       ]
     },
     {
@@ -290,7 +253,8 @@ export const MENU_DATA = {
       "id": "context-savelink",
       "label": "Save Link As…",
       "contexts": [
-        "link"
+        "link",
+        "selection"
       ]
     },
     {
@@ -322,7 +286,8 @@ export const MENU_DATA = {
       "id": "context-stripOnShareLink",
       "label": "Copy Clean Link",
       "contexts": [
-        "all"
+        "link",
+        "selection"
       ]
     },
     {
@@ -545,7 +510,7 @@ export const MENU_DATA = {
       "id": "context-sendimage",
       "label": "Email Image…",
       "contexts": [
-        "all"
+        "image"
       ]
     },
     {
@@ -553,7 +518,7 @@ export const MENU_DATA = {
       "id": "context-sendvideo",
       "label": "Email Video…",
       "contexts": [
-        "all"
+        "video"
       ]
     },
     {
@@ -561,7 +526,7 @@ export const MENU_DATA = {
       "id": "context-sendaudio",
       "label": "Email Audio…",
       "contexts": [
-        "all"
+        "video"
       ]
     },
     {
@@ -593,7 +558,7 @@ export const MENU_DATA = {
       "id": "context-visual-search",
       "label": "Search Image",
       "contexts": [
-        "all"
+        "image"
       ]
     },
     {
@@ -615,12 +580,7 @@ export const MENU_DATA = {
       "type": "separator",
       "id": "context-sep-sharing",
       "contexts": [
-        "page",
-        "link",
-        "image",
-        "video",
-        "selection",
-        "editable"
+        "page"
       ]
     },
     {
@@ -628,12 +588,7 @@ export const MENU_DATA = {
       "id": "context-savepage",
       "label": "Save Page As…",
       "contexts": [
-        "page",
-        "link",
-        "image",
-        "video",
-        "selection",
-        "editable"
+        "page"
       ]
     },
     {
@@ -641,7 +596,7 @@ export const MENU_DATA = {
       "id": "fill-login",
       "label": "fill-login",
       "contexts": [
-        "all"
+        "editable"
       ]
     },
     {
@@ -649,7 +604,7 @@ export const MENU_DATA = {
       "id": "fill-login-generated-password",
       "label": "Suggest Strong Password…",
       "contexts": [
-        "all"
+        "editable"
       ]
     },
     {
@@ -657,7 +612,7 @@ export const MENU_DATA = {
       "id": "use-relay-mask",
       "label": "Use Firefox Relay Email Mask",
       "contexts": [
-        "all"
+        "editable"
       ]
     },
     {
@@ -665,14 +620,14 @@ export const MENU_DATA = {
       "id": "manage-saved-logins",
       "label": "Manage Passwords",
       "contexts": [
-        "all"
+        "editable"
       ]
     },
     {
       "type": "separator",
       "id": "passwordmgr-items-separator",
       "contexts": [
-        "all"
+        "editable"
       ]
     },
     {
@@ -728,7 +683,7 @@ export const MENU_DATA = {
       "id": "context-paste-no-formatting",
       "label": "Paste Without Formatting",
       "contexts": [
-        "editable"
+        "all"
       ]
     },
     {
@@ -745,9 +700,6 @@ export const MENU_DATA = {
       "label": "Select All",
       "contexts": [
         "page",
-        "link",
-        "image",
-        "video",
         "selection",
         "editable"
       ]
@@ -773,7 +725,7 @@ export const MENU_DATA = {
       "id": "context-reveal-password",
       "label": "Reveal Password",
       "contexts": [
-        "all"
+        "editable"
       ],
       "kind": "checkbox"
     },
@@ -790,9 +742,6 @@ export const MENU_DATA = {
       "id": "context-sep-selectall",
       "contexts": [
         "page",
-        "link",
-        "image",
-        "video",
         "selection",
         "editable"
       ]
@@ -802,7 +751,7 @@ export const MENU_DATA = {
       "id": "context-copy-link-to-highlight",
       "label": "Copy Link to Highlight",
       "contexts": [
-        "all"
+        "selection"
       ]
     },
     {
@@ -810,7 +759,7 @@ export const MENU_DATA = {
       "id": "context-copy-clean-link-to-highlight",
       "label": "Copy Clean Link to Highlight",
       "contexts": [
-        "all"
+        "selection"
       ]
     },
     {
@@ -943,11 +892,9 @@ export const MENU_DATA = {
       "label": "Take Screenshot",
       "contexts": [
         "page",
-        "link",
         "image",
         "video",
-        "selection",
-        "editable"
+        "selection"
       ]
     },
     {
@@ -956,23 +903,20 @@ export const MENU_DATA = {
       "label": "Move Section to Mini Window",
       "contexts": [
         "page",
-        "link",
         "image",
         "video",
-        "selection",
-        "editable"
-      ]
+        "selection"
+      ],
+      "badge": "beta"
     },
     {
       "type": "separator",
       "id": "context-sep-screenshots",
       "contexts": [
         "page",
-        "link",
         "image",
         "video",
-        "selection",
-        "editable"
+        "selection"
       ]
     },
     {
@@ -1040,12 +984,7 @@ export const MENU_DATA = {
       "type": "separator",
       "id": "frame-sep",
       "contexts": [
-        "page",
-        "link",
-        "image",
-        "video",
-        "selection",
-        "editable"
+        "all"
       ]
     },
     {
@@ -1115,7 +1054,12 @@ export const MENU_DATA = {
       "type": "separator",
       "id": "inspect-separator",
       "contexts": [
-        "all"
+        "page",
+        "link",
+        "image",
+        "video",
+        "selection",
+        "editable"
       ]
     },
     {
@@ -1131,12 +1075,7 @@ export const MENU_DATA = {
       "id": "context-viewsource",
       "label": "View Page Source",
       "contexts": [
-        "page",
-        "link",
-        "image",
-        "video",
-        "selection",
-        "editable"
+        "page"
       ]
     },
     {
@@ -1144,7 +1083,12 @@ export const MENU_DATA = {
       "id": "context-inspect-a11y",
       "label": "Inspect Accessibility Properties",
       "contexts": [
-        "all"
+        "page",
+        "link",
+        "image",
+        "video",
+        "selection",
+        "editable"
       ]
     },
     {
@@ -1179,7 +1123,7 @@ export const MENU_DATA = {
       "type": "separator",
       "id": "context-media-eme-separator",
       "contexts": [
-        "all"
+        "video"
       ]
     },
     {
@@ -1187,7 +1131,7 @@ export const MENU_DATA = {
       "id": "context-media-eme-learnmore",
       "label": "Learn more about DRM…",
       "contexts": [
-        "all"
+        "video"
       ],
       "iconic": true
     }

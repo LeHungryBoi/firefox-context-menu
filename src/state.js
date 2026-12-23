@@ -58,35 +58,41 @@ export function hasSeparatorLabel(id) {
   return !!(entry && entry.mode && entry.mode !== "none" && entry.value && entry.value.trim());
 }
 
+/* Validates raw saved data (localStorage payload or imported JSON) into a
+   complete state object, falling back to defaults for missing/broken fields. */
+export function normalizeState(saved) {
+  const next = defaultState();
+  if (!saved || typeof saved !== "object") return next;
+  if (typeof saved.scenario === "string" && MENU_DATA.scenarios.some((s) => s.id === saved.scenario)) {
+    next.scenario = saved.scenario;
+  }
+  if (saved.hidden && typeof saved.hidden === "object") next.hidden = saved.hidden;
+  if (saved.icons && typeof saved.icons === "object") next.icons = saved.icons;
+  if (saved.sepLabels && typeof saved.sepLabels === "object") next.sepLabels = saved.sepLabels;
+  if (saved.sepStyle && typeof saved.sepStyle === "object") {
+    const style = saved.sepStyle;
+    next.sepStyle = {
+      ...DEFAULT_SEP_STYLE,
+      gap: Number.isFinite(Number(style.gap)) ? Number(style.gap) : DEFAULT_SEP_STYLE.gap,
+      thickness: Number.isFinite(Number(style.thickness)) ? Number(style.thickness) : DEFAULT_SEP_STYLE.thickness,
+      paddingBlock:
+        style.paddingBlock === null || style.paddingBlock === undefined || style.paddingBlock === ""
+          ? null
+          : Number.isFinite(Number(style.paddingBlock))
+            ? Number(style.paddingBlock)
+            : null,
+      fontSize: Number.isFinite(Number(style.fontSize)) ? Number(style.fontSize) : DEFAULT_SEP_STYLE.fontSize,
+      uppercase: style.uppercase !== false,
+    };
+  }
+  return next;
+}
+
 export function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
-    const saved = JSON.parse(raw);
-    const next = defaultState();
-    if (typeof saved.scenario === "string" && MENU_DATA.scenarios.some((s) => s.id === saved.scenario)) {
-      next.scenario = saved.scenario;
-    }
-    if (saved.hidden && typeof saved.hidden === "object") next.hidden = saved.hidden;
-    if (saved.icons && typeof saved.icons === "object") next.icons = saved.icons;
-    if (saved.sepLabels && typeof saved.sepLabels === "object") next.sepLabels = saved.sepLabels;
-    if (saved.sepStyle && typeof saved.sepStyle === "object") {
-      const style = saved.sepStyle;
-      next.sepStyle = {
-        ...DEFAULT_SEP_STYLE,
-        gap: Number.isFinite(Number(style.gap)) ? Number(style.gap) : DEFAULT_SEP_STYLE.gap,
-        thickness: Number.isFinite(Number(style.thickness)) ? Number(style.thickness) : DEFAULT_SEP_STYLE.thickness,
-        paddingBlock:
-          style.paddingBlock === null || style.paddingBlock === undefined || style.paddingBlock === ""
-            ? null
-            : Number.isFinite(Number(style.paddingBlock))
-              ? Number(style.paddingBlock)
-              : null,
-        fontSize: Number.isFinite(Number(style.fontSize)) ? Number(style.fontSize) : DEFAULT_SEP_STYLE.fontSize,
-        uppercase: style.uppercase !== false,
-      };
-    }
-    state = next;
+    state = normalizeState(JSON.parse(raw));
   } catch (err) {
     /* ignore broken localStorage data */
   }

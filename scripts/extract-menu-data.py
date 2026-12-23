@@ -40,29 +40,58 @@ MANUAL_LABELS = {
     "context-visual-search": "Search Image",
 }
 
-# Which preview contexts show an item. Anything omitted is only shown in "All items".
+# Ids whose FTL label lookup is broken (parameterized brand names etc.);
+# always use the manual label for these.
+MANUAL_LABELS_PRIORITY = set(MANUAL_LABELS) & {"context-openlinksmartwindow"}
+
+# Feature badges rendered by nsContextMenu's #setFeatureBadge as the
+# `badge` attribute on the menuitem ("Beta" / "New" outlined pill).
+BADGE_RULES = {
+    "context-use-mini-window": "beta",
+}
+
+# Which preview contexts show an item, mirroring the showItem() calls in
+# Firefox's nsContextMenu.sys.mjs for default prefs (browser.mini-window.enabled,
+# browser.ml.chat.menu, browser.search.visualSearch.featureGate, splitView all on;
+# smartwindow.enabled / aitab.menus / showViewImageInfo / sync off).
+# Anything omitted only shows in "All items" (runtime/pref-gated or other
+# rare contexts: view-source, PDF viewer, mailto/tel links, containers,
+# design mode, gBidiUI, saved logins, DRM media, ...).
 CONTEXT_RULES = {
-    "context-sep-navigation": BASE,
-    "context-sep-sharing": BASE,
-    "context-savepage": BASE,
-    "context-take-screenshot": BASE,
-    "context-use-mini-window": BASE,
-    "context-sep-screenshots": BASE,
-    "context-viewsource": BASE,
+    # Navigation group only appears on a plain page; Reload/Stop swap
+    # depending on load state, so Stop only shows in "All items".
+    "context-stop": [],
+    "context-sep-navigation": ["page"],
+    "context-savepage": ["page"],
+    "context-sep-sharing": ["page"],
+    "context-take-screenshot": ["page", "image", "video", "selection"],
+    "context-use-mini-window": ["page", "image", "video", "selection"],
+    "context-sep-screenshots": ["page", "image", "video", "selection"],
+    "context-viewsource": ["page"],
     "context-inspect": BASE,
+    "context-inspect-a11y": BASE,
+    "inspect-separator": BASE,
     "context-ask-chat": BASE,
-    "frame-sep": BASE,
-    "context-selectall": BASE,
-    "context-sep-selectall": BASE,
+    "context-selectall": ["page", "selection", "editable"],
+    "context-sep-selectall": ["page", "selection", "editable"],
+    "context-viewpartialsource-selection": ["selection"],
+    "context-print-selection": ["selection"],
+    "context-searchselect": ["selection"],
+    "context-searchselect-private": ["selection"],
+    "context-translate-selection": ["selection"],
     "context-openlinkintab": ["link"],
     "context-openlink": ["link"],
     "context-openlinkprivate": ["link"],
-    "context-openlinksmartwindow": ["link"],
+    "context-previewlink": ["link"],
     "context-sep-open": ["link"],
     "context-bookmarklink": ["link"],
-    "context-savelink": ["link"],
+    "context-savelink": ["link", "selection"],
     "context-copylink": ["link"],
+    "context-stripOnShareLink": ["link", "selection"],
+    "context-openlinkincurrent": ["selection"],
     "context-sep-copylink": ["link"],
+    "context-openlinkinusercontext-menu": ["link"],
+    "context-openlinkinsplitview": ["link"],
     "context-media-play": ["video"],
     "context-media-pause": ["video"],
     "context-media-mute": ["video"],
@@ -76,19 +105,25 @@ CONTEXT_RULES = {
     "context-media-sep-video-commands": ["video"],
     "context-viewvideo": ["video"],
     "context-video-pictureinpicture": ["video"],
-    "context-media-sep-commands": ["image", "video"],
-    "context-reloadimage": ["image"],
-    "context-viewimage": ["image"],
-    "context-saveimage": ["image"],
     "context-video-saveimage": ["video"],
     "context-savevideo": ["video"],
     "context-saveaudio": ["video"],
-    "context-copyimage-contents": ["image"],
-    "context-copyimage": ["image"],
     "context-copyvideourl": ["video"],
     "context-copyaudiourl": ["video"],
+    "context-sendvideo": ["video"],
+    "context-sendaudio": ["video"],
+    "context-media-sep-commands": ["image", "video"],
+    "context-media-eme-separator": ["video"],
+    "context-media-eme-learnmore": ["video"],
+    "context-reloadimage": ["image"],
+    "context-viewimage": ["image"],
+    "context-saveimage": ["image"],
+    "context-copyimage-contents": ["image"],
+    "context-copyimage": ["image"],
     "context-imagetext": ["image"],
+    "context-visual-search": ["image"],
     "context-viewimagedesc": ["image"],
+    "context-sendimage": ["image"],
     "context-sep-setbackground": ["image"],
     "context-setDesktopBackground": ["image"],
     "context-undo": ["editable"],
@@ -97,18 +132,24 @@ CONTEXT_RULES = {
     "context-cut": ["editable"],
     "context-copy": ["editable", "selection"],
     "context-paste": ["editable"],
-    "context-paste-no-formatting": ["editable"],
     "context-delete": ["editable"],
-    "context-print-selection": ["selection"],
-    "context-viewpartialsource-selection": ["selection"],
-    "context-searchselect": ["selection"],
-    "context-searchselect-private": ["selection"],
-    "context-translate-selection": ["selection"],
+    "spell-suggestions-separator": ["editable"],
+    "spell-no-suggestions": ["editable"],
+    "spell-add-to-dictionary": ["editable"],
+    "spell-undo-add-to-dictionary": ["editable"],
     "spell-separator": ["editable"],
     "spell-check-enabled": ["editable"],
     "spell-add-dictionaries-main": ["editable"],
     "spell-dictionaries": ["editable"],
     "spell-add-dictionaries": ["editable"],
+    "fill-login": ["editable"],
+    "fill-login-generated-password": ["editable"],
+    "use-relay-mask": ["editable"],
+    "manage-saved-logins": ["editable"],
+    "passwordmgr-items-separator": ["editable"],
+    "context-reveal-password": ["editable"],
+    "context-copy-link-to-highlight": ["selection"],
+    "context-copy-clean-link-to-highlight": ["selection"],
 }
 
 NAV_IDS = {
@@ -239,13 +280,21 @@ def detect_version(firefox_dir):
 def contexts_for(node_id):
     if not node_id:
         return ["all"]
+    # Explicit rules win: context-stop swaps with Reload depending on load
+    # state, so on an idle page only Reload shows and Stop stays in "All items".
+    if node_id in CONTEXT_RULES:
+        return CONTEXT_RULES[node_id]
+    # The navigation group (and Bookmark Page) only shows on a plain page.
     if node_id == "context-navigation" or node_id in NAV_IDS:
-        return BASE[:]
+        return ["page"]
     return CONTEXT_RULES.get(node_id, ["all"])
 
 
 def get_label(el, entries):
     attrs = el.attrib
+    node_id = attrs.get("id", "")
+    if node_id in MANUAL_LABELS_PRIORITY:
+        return MANUAL_LABELS[node_id]
     l10n_id = attrs.get("data-l10n-id")
     entry = entries.get(l10n_id) if l10n_id else None
     label = ""
@@ -285,6 +334,8 @@ def convert(el, entries):
         node["iconic"] = True
     if node_id in NAV_IDS:
         node["builtinIcon"] = node_id.replace("context-", "")
+    if node_id in BADGE_RULES:
+        node["badge"] = BADGE_RULES[node_id]
     children = [c for c in (convert(ch, entries) for ch in list(el)) if c]
     if children:
         node["children"] = children

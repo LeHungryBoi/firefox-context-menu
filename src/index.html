@@ -18,6 +18,9 @@
         <select id="scenario"></select>
       </label>
       <button id="btn-reset" class="btn ghost" type="button" title="Clear all hides, icons and separator settings">Reset changes</button>
+      <button id="btn-export" class="btn ghost" type="button" title="Download all settings as a JSON file">Export</button>
+      <button id="btn-import" class="btn ghost" type="button" title="Load settings from a previously exported JSON file">Import</button>
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
       <button id="btn-copy" class="btn primary" type="button" title="Generate a PowerShell script that installs userChrome.css and copy it">Copy PowerShell deploy</button>
     </div>
   </header>
@@ -26,7 +29,11 @@
     <section class="preview-pane">
       <div class="preview-head">
         <span>Preview</span>
-        <span class="hint">Click an item to hide / restore it &middot; click an icon slot to edit its SVG icon &middot; click a separator to give it a label</span>
+        <span class="hint">Left-click: select &middot; right-click: hide / restore &middot; click an icon slot to edit its SVG icon &middot; click a separator to give it a label</span>
+      </div>
+      <div class="search-wrap">
+        <input id="menu-search" class="search-input" type="text" placeholder="Search menu items…" autocomplete="off" spellcheck="false">
+        <div id="search-results" class="search-results" hidden></div>
       </div>
       <div class="stage" id="stage">
         <div class="menu" id="menu" role="menu" aria-label="Context menu preview"></div>

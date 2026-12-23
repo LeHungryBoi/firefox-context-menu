@@ -3,11 +3,19 @@
 import { el, renderIconElement } from "./dom.js";
 import { NAV_ICONS } from "./icons.js";
 import { MENU_DATA, isCheckLike } from "./menu-model.js";
-import { getState, getSelected, isHidden, hasIcon, anyIcons } from "./state.js";
+import { getState, getSelected, isHidden, hasIcon } from "./state.js";
 
 function isSelected(selected, kind, id) {
   return !!(selected && selected.kind === kind && selected.id === id);
 }
+
+/* Left-click toggles selection: clicking the selected row again deselects it. */
+function toggleSelect(ctl, kind, id) {
+  if (isSelected(getSelected(), kind, id)) ctl.select(null, null);
+  else ctl.select(kind, id);
+}
+
+const ROW_TITLE = "Left-click: select · right-click: hide / restore · click the icon slot to edit the icon";
 
 function visibleNodesForScenario(state) {
   const scenario = state.scenario;
@@ -39,7 +47,6 @@ export function renderMenu(ctl) {
   const menu = document.getElementById("menu");
   menu.innerHTML = "";
 
-  const hasIcons = anyIcons();
   const scenario = state.scenario;
   const nodes = visibleNodesForScenario(state);
 
@@ -49,24 +56,24 @@ export function renderMenu(ctl) {
     } else if (node.type === "separator") {
       menu.appendChild(renderSeparator(node, state, selected, ctl));
     } else if (node.type === "menu" || node.type === "item") {
-      menu.appendChild(renderMenuItem(node, state, selected, ctl, hasIcons));
+      menu.appendChild(renderMenuItem(node, state, selected, ctl));
       if (node.type === "menu" && scenario === "all" && node.children && node.children.length) {
         const block = el("div", { class: "submenu-block" });
-        for (const child of node.children) block.appendChild(renderChildNode(child, state, selected, ctl, hasIcons));
+        for (const child of node.children) block.appendChild(renderChildNode(child, state, selected, ctl));
         menu.appendChild(block);
       }
     }
   }
 }
 
-function renderChildNode(node, state, selected, ctl, hasIcons) {
+function renderChildNode(node, state, selected, ctl) {
   if (node.type === "separator") return renderSeparator(node, state, selected, ctl);
   if (node.type === "menu") {
     const wrap = el("div", {});
-    wrap.appendChild(renderMenuItem(node, state, selected, ctl, hasIcons));
+    wrap.appendChild(renderMenuItem(node, state, selected, ctl));
     return wrap;
   }
-  return renderMenuItem(node, state, selected, ctl, hasIcons);
+  return renderMenuItem(node, state, selected, ctl);
 }
 
 function renderNavGroup(group, state, selected, ctl) {
@@ -77,7 +84,7 @@ function renderNavGroup(group, state, selected, ctl) {
     const btn = el("div", {
       class: "nav-btn" + (hidden ? " ghost" : "") + (isSelected(selected, "item", child.id) ? " selected" : ""),
       "data-nav-id": child.id,
-      title: `${child.label} — click to hide / restore`,
+      title: `${child.label} — ${ROW_TITLE}`,
       role: "menuitem",
     });
     if (hidden) btn.appendChild(el("span", { class: "hidden-mark", text: "✕" }));
@@ -92,6 +99,11 @@ function renderNavGroup(group, state, selected, ctl) {
     }
     btn.addEventListener("click", (ev) => {
       ev.stopPropagation();
+      toggleSelect(ctl, "item", child.id);
+    });
+    btn.addEventListener("contextmenu", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
       ctl.toggleHidden(child.id, { kind: "item", id: child.id });
     });
     wrap.appendChild(btn);
@@ -99,7 +111,7 @@ function renderNavGroup(group, state, selected, ctl) {
   return wrap;
 }
 
-function renderMenuItem(node, state, selected, ctl, hasIcons) {
+function renderMenuItem(node, state, selected, ctl) {
   const hidden = isHidden(node.id);
   const row = el("div", {
     class:
@@ -109,15 +121,16 @@ function renderMenuItem(node, state, selected, ctl, hasIcons) {
       (node.kind ? " check-row-item" : ""),
     "data-item-id": node.id || "",
     role: "menuitem",
-    title: node.id ? "Click to hide / restore · click the icon slot to edit the icon" : "",
+    title: node.id ? `${node.label} — ${ROW_TITLE}` : "",
   });
 
   if (isCheckLike(node)) {
     row.appendChild(el("span", { class: "row-check" + (node.kind === "radio" ? " radio" : "") }));
   } else {
+    /* Only show an icon slot for items that actually have an icon in Firefox,
+       or that the user gave a custom icon; icon-less items stay icon-less. */
     const custom = hasIcon(node.id) ? state.icons[node.id] : "";
-    const showSlot = !!custom || !!node.iconic || (hasIcons && !node.iconic);
-    if (showSlot) {
+    if (custom || node.iconic) {
       const slot = el("span", {
         class: "row-icon editable" + (custom ? "" : " empty"),
         title: "Click to edit vector icon",
@@ -137,10 +150,20 @@ function renderMenuItem(node, state, selected, ctl, hasIcons) {
   }
 
   row.appendChild(el("span", { class: "row-label", text: node.label }));
+  if (node.badge) {
+    row.appendChild(el("span", { class: "row-badge " + node.badge, text: node.badge === "beta" ? "Beta" : "New" }));
+  }
   if (hidden) row.appendChild(el("span", { class: "row-tag hidden-tag", text: "hidden" }));
   if (node.type === "menu") row.appendChild(el("span", { class: "submenu-arrow", text: "›" }));
 
   row.addEventListener("click", () => {
+    if (!node.id) return;
+    toggleSelect(ctl, "item", node.id);
+  });
+
+  row.addEventListener("contextmenu", (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
     if (!node.id) return;
     ctl.toggleHidden(node.id, { kind: "item", id: node.id });
   });
@@ -204,7 +227,13 @@ function renderSeparator(node, state, selected, ctl) {
 
   sep.addEventListener("click", (ev) => {
     ev.stopPropagation();
-    ctl.select("separator", node.id);
+    toggleSelect(ctl, "separator", node.id);
+  });
+
+  sep.addEventListener("contextmenu", (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    ctl.toggleHidden(node.id, { kind: "separator", id: node.id });
   });
 
   return sep;

@@ -7,6 +7,13 @@ and a copyable PowerShell deploy script.
 
 ## How do I open this project?
 
+The app is deployed to GitHub Pages on every push to `main`:
+
+**https://lehungryboi.github.io/firefox-context-menu/**
+
+(First deploy: enable Pages once in the repo settings — Settings → Pages →
+Source: "GitHub Actions".)
+
 The final product is **one file**: `dist/index.html` (~86 KB with all CSS and
 JS inlined). Double-click it in any browser — no server, no install, no
 network access needed.
@@ -50,20 +57,27 @@ Reload `dist/index.html` in the browser after each build/watch output.
 ## Using the editor
 
 1. Open `dist/index.html` in a browser (Firefox or Chrome both work; the
-   preview approximates Firefox on Windows).
+   preview follows Firefox 162's own visibility rules per context).
 2. Pick a **Preview context** (`page`, `link`, `image`, `video`, `selection`,
    `editable`, or `all`) to see the menu as Firefox shows it in that state.
-3. Click an item to hide/restore it (hidden items stay visible as dimmed
+3. **Search menu items…** lists matches while you type; picking one scrolls
+   the item into view and highlights it.
+4. **Left-click** an item to select it (click again to deselect),
+   **right-click** to hide / restore it (hidden items stay visible as dimmed
    ghosts), click an icon slot to assign an SVG icon, click a separator to
    give it a label, and use the **Separator style** card for spacing.
-4. Click **Copy PowerShell deploy**, paste into an *elevated* PowerShell
+   Clicking an already-active icon preset clears the icon again.
+5. Click **Copy PowerShell deploy**, paste into an *elevated* PowerShell
    window, press Enter, then restart Firefox.
+
+Settings are auto-saved in `localStorage` (per browser, nothing leaves your
+machine); **Export** / **Import** in the toolbar move a configuration between
+browsers or machines as a JSON file.
 
 The deploy script writes `chrome/userChrome.css` into your Firefox
 profile(s), enables `toolkit.legacyUserProfileCustomizations.stylesheets`
 via `user.js`, and asks you to restart Firefox. **Copy CSS** /
 **Download userChrome.css** are available for manual deployment instead.
-Settings are saved in `localStorage`; nothing leaves your machine.
 
 For the full architecture, data model, and CSS-generation details, see
 [index.md](index.md).

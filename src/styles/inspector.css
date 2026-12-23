@@ -117,6 +117,12 @@
   background: #262a36;
 }
 
+.preset-btn.active {
+  border-color: var(--accent);
+  background: rgba(91, 141, 238, 0.25);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
 .preset-btn svg {
   width: 16px;
   height: 16px;
@@ -208,6 +214,7 @@
   background: rgba(255, 255, 255, 0.07);
   padding: 1px 4px;
   border-radius: 3px;
+  word-break: break-all;
 }
 
 .empty-inspector {

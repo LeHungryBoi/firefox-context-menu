@@ -163,16 +163,28 @@ adds new items or changes visibility.
 
 ### Preview vs. real menu
 
-The preview is an approximation for iterating quickly:
+The preview mirrors the visibility rules of Firefox's own `nsContextMenu.sys.mjs`
+for default prefs, per context scenario:
 
-- It mirrors Firefox's item order, icons gutter behaviour, separator layout,
-  label position/gap/thickness and hidden states.
-- It does not simulate Firefox's page-state visibility (e.g. spell suggestions,
-  media controls, login fields); use the context selector to switch scenarios.
-- Clicking an item toggles its hidden state; clicking the icon slot (once any
-  icon exists) selects the item without hiding; clicking a separator selects it.
+- Each context (page, link, image, video, selection, editable) shows exactly the
+  items Firefox shows there with shipping prefs — e.g. an idle plain page shows
+  Back/Forward/Reload/Bookmark, Save Page As…, Select All, Take Screenshot,
+  Move Section to Mini Window (with its Beta badge), Ask an AI Chatbot, View
+  Page Source, Inspect Accessibility Properties and Inspect. Items that only
+  appear under runtime or pref-gated conditions (PDF viewer, view-source,
+  mailto/tel links, container/split-view, saved logins, DRM media, sync,
+  design mode) live only in the "All items" context.
+- Left-clicking an item selects it (clicking the selected item again
+  deselects); right-clicking hides or restores it (the native context menu is
+  intercepted). Clicking a separator selects it; right-clicking hides it.
+- Clicking an item's icon slot selects the item and focuses the icon editor.
+- The search box lists matching items while you type; picking a result
+  switches the context if needed, smoothly scrolls the item into view and
+  pulses a highlight on it.
 - Hidden items remain visible in the preview as dimmed, struck-through ghosts so
-  they can be restored by clicking again or via the inspector.
+  they can be restored by right-clicking again or via the inspector.
+- Settings are auto-saved to `localStorage`; Export/Import in the toolbar move
+  a configuration between browsers or machines as a JSON file.
 
 ### Limitations
 

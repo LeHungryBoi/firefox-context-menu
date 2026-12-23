@@ -180,6 +180,76 @@ textarea {
 }
 
 
+/* ---------- search ---------- */
+
+.search-wrap {
+  position: relative;
+  max-width: 460px;
+}
+
+.search-input {
+  width: 100%;
+  font-size: 13px;
+}
+
+.search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  max-height: 320px;
+  overflow: auto;
+  padding: 4px;
+}
+
+.search-result {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.search-result:hover {
+  background: #35343f;
+}
+
+.search-result .sr-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.search-result .sr-id {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.search-result .sr-contexts {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.search-empty {
+  padding: 10px 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+
 /* ---------- CSS output ---------- */
 
 .output-details {

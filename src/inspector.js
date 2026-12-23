@@ -20,6 +20,34 @@ function presetButtons() {
   return row;
 }
 
+/* Marks the preset that matches the current value as active. */
+function markActivePresets(row, value) {
+  const trimmed = (value || "").trim();
+  for (const btn of row.querySelectorAll(".preset-btn")) {
+    const preset = PRESETS[Number(btn.dataset.preset)];
+    btn.classList.toggle("active", !!preset && preset.svg.trim() === trimmed);
+  }
+}
+
+/* Clicking a preset assigns it; clicking the already-active preset clears
+   the icon again (toggle). */
+function wirePresets(row, textarea, ctl, apply) {
+  const sync = () => markActivePresets(row, textarea.value);
+  sync();
+  textarea.addEventListener("input", sync);
+  row.addEventListener("click", (ev) => {
+    const btn = ev.target.closest?.(".preset-btn");
+    if (!btn) return;
+    const preset = PRESETS[Number(btn.dataset.preset)];
+    if (!preset) return;
+    const isSame = (textarea.value || "").trim() === preset.svg.trim();
+    const next = isSame ? "" : preset.svg;
+    textarea.value = next;
+    apply(next);
+    sync();
+  });
+}
+
 function refreshIconCurrent(box, textEl, value) {
   box.innerHTML = "";
   const trimmed = (value || "").trim();
@@ -37,7 +65,7 @@ export function renderSelectionInspector(ctl) {
     root.appendChild(
       el("div", {
         class: "insp-card empty-inspector",
-        text: "Select an item or separator in the menu preview to edit it. Click an item to hide it; click the icon slot left of an item to give it a vector icon; click a separator to add a label on the left of the line.",
+        text: "Select an item or separator in the menu preview to edit it. Left-click selects (click again to deselect); right-click hides or restores an item. Click the icon slot left of an item to give it a vector icon; click a separator to add a label on the left of the line.",
       })
     );
     return;
@@ -126,14 +154,9 @@ function renderItemInspector(node, ctl) {
   });
 
   const presets = presetButtons();
-  presets.addEventListener("click", (ev) => {
-    const btn = ev.target.closest?.(".preset-btn");
-    if (!btn) return;
-    const preset = PRESETS[Number(btn.dataset.preset)];
-    if (!preset) return;
-    textarea.value = preset.svg;
-    ctl.setItemIcon(node.id, preset.svg);
-    refreshIconCurrent(currentBox, currentText, preset.svg);
+  wirePresets(presets, textarea, ctl, (value) => {
+    ctl.setItemIcon(node.id, value);
+    refreshIconCurrent(currentBox, currentText, value);
     ctl.updateMenuAndCSS();
   });
   field.appendChild(presets);
@@ -247,14 +270,9 @@ function renderSeparatorInspector(node, ctl) {
     });
 
     const presets = presetButtons();
-    presets.addEventListener("click", (ev) => {
-      const btn = ev.target.closest?.(".preset-btn");
-      if (!btn) return;
-      const preset = PRESETS[Number(btn.dataset.preset)];
-      if (!preset) return;
-      textarea.value = preset.svg;
-      ctl.setSepLabel(node.id, "icon", preset.svg);
-      refreshIconCurrent(currentBox, currentText, preset.svg);
+    wirePresets(presets, textarea, ctl, (value) => {
+      ctl.setSepLabel(node.id, "icon", value);
+      refreshIconCurrent(currentBox, currentText, value);
       ctl.updateMenuAndCSS();
     });
     field.appendChild(presets);
