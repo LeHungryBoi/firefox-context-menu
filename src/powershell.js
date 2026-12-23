@@ -1,12 +1,35 @@
 /* Generates a paste-able PowerShell script that writes userChrome.css and enables the stylesheet pref. */
 
+function utf16leBase64(text) {
+  const bytes = new Uint8Array(text.length * 2);
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    bytes[i * 2] = code & 0xff;
+    bytes[i * 2 + 1] = (code >> 8) & 0xff;
+  }
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+/* Wraps the readable script in a single-line `-EncodedCommand` invocation.
+   Multi-line pastes into the PowerShell console can stay stuck in PSReadLine's
+   >> continuation editor and never run on Enter; one line always executes. */
+export function encodePowerShell(script) {
+  return `powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${utf16leBase64(script)}`;
+}
+
 export function generatePowerShell(css) {
   const cssBlock = css.endsWith("\n") ? css : css + "\n";
   return `# Firefox Context Menu Editor — deploy script
 # Paste into PowerShell and press Enter, then restart Firefox.
 $ErrorActionPreference = 'Stop'
 $css = @'
-${cssBlock}'@
+${cssBlock}
+'@
 
 $fxRoot = Join-Path $env:APPDATA 'Mozilla\\Firefox'
 $profiles = New-Object System.Collections.Generic.List[string]

@@ -3,7 +3,7 @@
 import { renderMenu } from "./preview.js";
 import { renderSelectionInspector, initStyleControls, syncStyleInputs } from "./inspector.js";
 import { generateCSS } from "./css.js";
-import { generatePowerShell } from "./powershell.js";
+import { generatePowerShell, encodePowerShell } from "./powershell.js";
 import { copyText, downloadFile, showToast } from "./clipboard.js";
 import { MENU_DATA, searchItems } from "./menu-model.js";
 import { el } from "./dom.js";
@@ -91,14 +91,17 @@ function initButtons() {
   document.getElementById("btn-copy").addEventListener("click", async () => {
     const css = generateCSS(getState());
     const script = generatePowerShell(css);
-    scriptOutput.value = script;
-    const copied = await copyText(script);
+    const command = encodePowerShell(script);
+    scriptOutput.value = command;
+    const readable = document.getElementById("script-readable");
+    if (readable) readable.textContent = script;
+    const copied = await copyText(command);
     dialogNote.textContent = copied
-      ? "Script copied to clipboard. If you edit more settings later, copy it again and re-run."
-      : "Copying was blocked. Select the script below and copy it manually, or use Copy again.";
+      ? "A single-line command was copied. Paste it into the elevated PowerShell window and press Enter — it runs immediately."
+      : "Copying was blocked. Select the command below and copy it manually, or use Copy again.";
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
-    showToast(copied ? "PowerShell deploy script copied." : "Clipboard blocked — copy the script from the dialog.");
+    showToast(copied ? "Single-line PowerShell deploy command copied." : "Clipboard blocked — copy the command from the dialog.");
   });
 
   document.getElementById("btn-dialog-copy").addEventListener("click", async () => {

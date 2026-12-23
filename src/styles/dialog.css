@@ -41,6 +41,35 @@ dialog textarea {
   background: #15141a;
 }
 
+.readable-script {
+  margin-top: 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: #1b1a21;
+  overflow: hidden;
+}
+
+.readable-script summary {
+  cursor: pointer;
+  padding: 7px 10px;
+  font-size: 12px;
+  color: var(--muted);
+  user-select: none;
+}
+
+.readable-script pre {
+  margin: 0;
+  padding: 10px;
+  max-height: 220px;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: #d7d6df;
+  border-top: 1px solid var(--border-soft);
+  white-space: pre;
+}
+
 .dialog-actions {
   display: flex;
   justify-content: flex-end;

@@ -78,7 +78,7 @@
 
       <div class="insp-card deploy-help">
         <h3>How deploying works</h3>
-        <p><strong>Copy PowerShell deploy</strong> copies a script containing the generated CSS. Paste it into an elevated PowerShell window and press Enter. It finds your Firefox profile(s), writes <code>chrome/userChrome.css</code>, enables <code>toolkit.legacyUserProfileCustomizations.stylesheets</code> in <code>user.js</code>, then asks you to restart Firefox.</p>
+        <p><strong>Copy PowerShell deploy</strong> copies a single-line command: the deploy script is Base64-encoded and run with <code>-EncodedCommand</code>, so pasting it into the elevated PowerShell window and pressing Enter executes it immediately (no multi-line paste editor). It finds your Firefox profile(s), writes <code>chrome/userChrome.css</code>, enables <code>toolkit.legacyUserProfileCustomizations.stylesheets</code> in <code>user.js</code>, then asks you to restart Firefox. The dialog shows the readable script for reference.</p>
         <p class="hint">The preview in this page is an approximation of Firefox on Windows. Your real menu follows your Firefox theme and version-specific visibility logic.</p>
       </div>
     </aside>
@@ -88,13 +88,17 @@
     <form method="dialog">
       <h2>Deploy to Firefox</h2>
       <ol>
-        <li>The PowerShell script has been copied to your clipboard.</li>
+        <li>The deploy command (one line) has been copied to your clipboard.</li>
         <li>Open <strong>PowerShell as Administrator</strong>.</li>
-        <li>Paste with <kbd>Ctrl</kbd>+<kbd>V</kbd> and press <kbd>Enter</kbd>.</li>
+        <li>Paste with <kbd>Ctrl</kbd>+<kbd>V</kbd> and press <kbd>Enter</kbd> — it runs immediately.</li>
         <li>Restart Firefox to apply the changes.</li>
       </ol>
-      <p class="hint" id="dialog-note">If copying failed, select the script below and copy it manually.</p>
-      <textarea id="script-output" readonly rows="12" spellcheck="false"></textarea>
+      <p class="hint" id="dialog-note">If copying failed, select the command below and copy it manually.</p>
+      <textarea id="script-output" readonly rows="6" spellcheck="false"></textarea>
+      <details class="readable-script">
+        <summary>Readable script (what the one-line command runs)</summary>
+        <pre id="script-readable"></pre>
+      </details>
       <div class="dialog-actions">
         <button id="btn-dialog-copy" class="btn primary" type="button">Copy again</button>
         <button class="btn" value="close">Close</button>

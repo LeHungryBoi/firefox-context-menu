@@ -3,7 +3,7 @@
 A single-file web app for visually editing Firefox's page right-click menu
 (`#contentAreaContextMenu`): hide/restore items, assign SVG icons, label
 separator lines, and tune separator spacing. It generates `userChrome.css`
-and a copyable PowerShell deploy script.
+and a copyable single-line PowerShell deploy command.
 
 ## How do I open this project?
 
@@ -67,14 +67,17 @@ Reload `dist/index.html` in the browser after each build/watch output.
    ghosts), click an icon slot to assign an SVG icon, click a separator to
    give it a label, and use the **Separator style** card for spacing.
    Clicking an already-active icon preset clears the icon again.
-5. Click **Copy PowerShell deploy**, paste into an *elevated* PowerShell
-   window, press Enter, then restart Firefox.
+5. Click **Copy PowerShell deploy**, paste the single-line command into an
+   *elevated* PowerShell window, press Enter (it runs immediately — no
+   multi-line paste editor), then restart Firefox.
 
 Settings are auto-saved in `localStorage` (per browser, nothing leaves your
 machine); **Export** / **Import** in the toolbar move a configuration between
 browsers or machines as a JSON file.
 
-The deploy script writes `chrome/userChrome.css` into your Firefox
+The copied command is the readable deploy script Base64-encoded and run via
+`powershell -EncodedCommand`, so it pastes and executes in one go (the dialog
+shows the readable script for reference). It writes `chrome/userChrome.css` into your Firefox
 profile(s), enables `toolkit.legacyUserProfileCustomizations.stylesheets`
 via `user.js`, and asks you to restart Firefox. **Copy CSS** /
 **Download userChrome.css** are available for manual deployment instead.

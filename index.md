@@ -31,7 +31,11 @@ release without shipping the repo.
 ## How deployment works
 
 Clicking **Copy PowerShell deploy** generates a script that embeds the current
-`userChrome.css` and copies it to the clipboard. Paste it into PowerShell and
+`userChrome.css`, Base64-encodes it and copies a single-line
+`powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand …` call to the
+clipboard (multi-line pastes into the PowerShell console can stay stuck in the
+`>>` continuation editor; a single line always runs on Enter). Paste it into
+PowerShell and
 press Enter:
 
 1. It locates the default Firefox profile(s) from `%APPDATA%\Mozilla\Firefox\installs.ini`
@@ -59,7 +63,7 @@ src/
   dom.js              DOM helpers, SVG preview rendering
   icons.js            built-in preset SVG icons + nav row preview icons
   css.js              pure CSS generator (userChrome.css text)
-  powershell.js       PowerShell deploy script generator
+  powershell.js       PowerShell deploy script + single-line EncodedCommand generator
   clipboard.js        clipboard copy, download, toast
   styles/
     app.css           imports all partials
