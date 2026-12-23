@@ -4,6 +4,7 @@ import { el, renderIconElement, svgForPreview } from "./dom.js";
 import { PRESETS } from "./icons.js";
 import { getNode, isCheckLike } from "./menu-model.js";
 import { getState, getSelected, isHidden, DEFAULT_SEP_STYLE, saveState } from "./state.js";
+import { analyzeScenario } from "./separators.js";
 
 function presetButtons() {
   const row = el("div", { class: "icon-presets" });
@@ -205,6 +206,18 @@ function renderSeparatorInspector(node, ctl) {
   hideBtn.addEventListener("click", () => ctl.toggleHidden(node.id));
   actions.appendChild(hideBtn);
   card.appendChild(actions);
+
+  if (!hidden && getState().scenario !== "all") {
+    const hiddenIds = new Set(Object.keys(state.hidden).filter((id) => state.hidden[id]));
+    if (analyzeScenario(getState().scenario, hiddenIds).autoHidden.has(node.id)) {
+      card.appendChild(
+        el("p", {
+          class: "hint",
+          text: "Auto-hidden in this preview context: after the items you hid it would separate nothing, so the generated CSS hides it here automatically and keeps it in contexts where it is still needed.",
+        })
+      );
+    }
+  }
 
   const entry = state.sepLabels[node.id] || { mode: "none", value: "" };
   const modeField = el("div", { class: "field" });

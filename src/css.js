@@ -2,6 +2,7 @@
 
 import { getNode, isCheckLike, MENU_DATA } from "./menu-model.js";
 import { DEFAULT_SEP_STYLE, hasSeparatorLabel } from "./state.js";
+import { analyzeSeparators } from "./separators.js";
 
 const MENU_SELECTOR = "#contentAreaContextMenu";
 const TRANSPARENT_SVG = 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\'/%3E")';
@@ -124,6 +125,48 @@ export function generateCSS(state) {
     lines[lines.length - 1] = lines[lines.length - 1].replace(/,$/, " {");
     lines.push("  display: none !important;");
     lines.push("}");
+    lines.push("");
+  }
+
+  /* Hiding items with CSS bypasses Firefox's native separator cleanup
+     (nsContextMenu.showHideSeparators), which already ran before the CSS
+     applies — leaving empty/leading/trailing/duplicate separators behind.
+     Re-run that cleanup dynamically on the visible children: `[hidden]`
+     covers Firefox's own hiding, the id list covers ours. Positions are the
+     1-based visible sequence computed from the menu data for every context. */
+  const hiddenItems = hiddenIds.filter((id) => {
+    const node = getNode(id);
+    return node && node.type !== "separator";
+  });
+  if (hiddenItems.length) {
+    const safeIds = hiddenIds.filter((id) => /^[A-Za-z][A-Za-z0-9_-]*$/.test(id));
+    const H = `:is(${safeIds.map((id) => "#" + id).join(", ")})`;
+    const VIS = `:is(menuitem, menu, menugroup, menuseparator):not([hidden]):not(${H})`;
+    const VISITEM = `:is(menuitem, menu, menugroup):not([hidden]):not(${H})`;
+    const plan = analyzeSeparators(new Set(hiddenIds));
+
+    lines.push("/* Leftover separators: re-run Firefox's separator cleanup on the remaining visible items */");
+    lines.push(`${MENU_SELECTOR} > menuseparator:not(:has(~ ${VISITEM})) {`);
+    lines.push("  display: none !important;");
+    lines.push("}");
+    for (const k of plan.leadingKs) {
+      if (k === 1) {
+        lines.push(`${MENU_SELECTOR} > menuseparator:nth-child(1 of ${VIS}) {`);
+      } else {
+        lines.push(
+          `${MENU_SELECTOR}:not(:has(> :nth-child(-n+${k - 1} of ${VIS})${VISITEM})) > menuseparator:nth-child(${k} of ${VIS}) {`
+        );
+      }
+      lines.push("  display: none !important;");
+      lines.push("}");
+    }
+    for (const k of plan.adjacentKs) {
+      lines.push(
+        `${MENU_SELECTOR}:has(> menuseparator:nth-child(${k} of ${VIS})) > menuseparator:nth-child(${k + 1} of ${VIS}) {`
+      );
+      lines.push("  display: none !important;");
+      lines.push("}");
+    }
     lines.push("");
   }
 

@@ -57,6 +57,7 @@ src/
   main.js             bootstrap + controller wiring + toolbar/dialog events
   state.js            persisted editor state, defaults, localStorage, selection
   menu-model.js       indexes MENU_DATA nodes by id, helpers (getNode, isCheckLike)
+  separators.js       Firefox separator-cleanup model: native layout per context + leftover separators
   data/menu.js        generated Firefox 162 page context-menu tree (ids, labels, contexts)
   data/default-profile.js  personal default configuration loaded as the initial/reset state
   preview.js          renders the simulated menu + interactions (hide, select)
@@ -179,6 +180,15 @@ for default prefs, per context scenario:
   appear under runtime or pref-gated conditions (PDF viewer, view-source,
   mailto/tel links, container/split-view, saved logins, DRM media, sync,
   design mode) live only in the "All items" context.
+- Hidden separators are ghosts too — including separators Firefox will hide
+  automatically because there are no visible items around them left
+  (leading / trailing / stacked runs after your hidden items disappear). The
+  inspector explains this for the selected separator.
+- The generated `userChrome.css` re-runs Firefox's separator cleanup at
+  runtime: a trailing-separator rule (`:not(:has(~ …))`), leading-run and
+  adjacent-run rules keyed to the visible 1-based positions computed from
+  the menu data for every context (`:nth-child(… of …)`), so each context
+  keeps exactly the separators it still needs.
 - Left-clicking an item selects it (clicking the selected item again
   deselects); right-clicking hides or restores it (the native context menu is
   intercepted). Clicking a separator selects it; right-clicking hides it.

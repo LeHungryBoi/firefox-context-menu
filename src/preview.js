@@ -4,6 +4,7 @@ import { el, renderIconElement } from "./dom.js";
 import { NAV_ICONS } from "./icons.js";
 import { MENU_DATA, isCheckLike } from "./menu-model.js";
 import { getState, getSelected, isHidden, hasIcon } from "./state.js";
+import { nativeLayout, analyzeScenario } from "./separators.js";
 
 function isSelected(selected, kind, id) {
   return !!(selected && selected.kind === kind && selected.id === id);
@@ -18,27 +19,8 @@ function toggleSelect(ctl, kind, id) {
 const ROW_TITLE = "Left-click: select · right-click: hide / restore · click the icon slot to edit the icon";
 
 function visibleNodesForScenario(state) {
-  const scenario = state.scenario;
-  if (scenario === "all") return MENU_DATA.nodes;
-
-  const list = MENU_DATA.nodes.filter((node) => Array.isArray(node.contexts) && node.contexts.includes(scenario));
-  const collapsed = [];
-  let i = 0;
-  while (i < list.length) {
-    if (list[i].type === "separator") {
-      let j = i;
-      while (j < list.length && list[j].type === "separator") j++;
-      const run = list.slice(i, j);
-      collapsed.push(run.find((sep) => sep.id) || run[0]);
-      i = j;
-    } else {
-      collapsed.push(list[i]);
-      i++;
-    }
-  }
-  while (collapsed.length && collapsed[0].type === "separator") collapsed.shift();
-  while (collapsed.length && collapsed[collapsed.length - 1].type === "separator") collapsed.pop();
-  return collapsed;
+  if (state.scenario === "all") return MENU_DATA.nodes;
+  return nativeLayout(state.scenario);
 }
 
 export function renderMenu(ctl) {
@@ -49,12 +31,15 @@ export function renderMenu(ctl) {
 
   const scenario = state.scenario;
   const nodes = visibleNodesForScenario(state);
+  const hiddenIds = new Set(Object.keys(state.hidden).filter((id) => state.hidden[id]));
+  const autoHidden =
+    scenario === "all" ? new Set() : analyzeScenario(scenario, hiddenIds).autoHidden;
 
   for (const node of nodes) {
     if (node.type === "group") {
       menu.appendChild(renderNavGroup(node, state, selected, ctl));
     } else if (node.type === "separator") {
-      menu.appendChild(renderSeparator(node, state, selected, ctl));
+      menu.appendChild(renderSeparator(node, state, selected, ctl, autoHidden.has(node.id)));
     } else if (node.type === "menu" || node.type === "item") {
       menu.appendChild(renderMenuItem(node, state, selected, ctl));
       if (node.type === "menu" && scenario === "all" && node.children && node.children.length) {
@@ -67,7 +52,7 @@ export function renderMenu(ctl) {
 }
 
 function renderChildNode(node, state, selected, ctl) {
-  if (node.type === "separator") return renderSeparator(node, state, selected, ctl);
+  if (node.type === "separator") return renderSeparator(node, state, selected, ctl, false);
   if (node.type === "menu") {
     const wrap = el("div", {});
     wrap.appendChild(renderMenuItem(node, state, selected, ctl));
@@ -187,7 +172,7 @@ function applySeparatorStyle(sepEl, lineEl, style) {
   lineEl.style.height = `${style.thickness}px`;
 }
 
-function renderSeparator(node, state, selected, ctl) {
+function renderSeparator(node, state, selected, ctl, autoHidden = false) {
   if (!node.id) {
     const sep = el("div", { class: "menu-sep unnamed", title: "Unnamed separator (cannot be targeted)" });
     const line = el("span", { class: "sep-preview-line" });
@@ -197,10 +182,17 @@ function renderSeparator(node, state, selected, ctl) {
   }
 
   const hidden = isHidden(node.id);
+  const autoGhost = autoHidden && !hidden;
   const sep = el("div", {
-    class: "menu-sep" + (isSelected(selected, "separator", node.id) ? " selected" : "") + (hidden ? " ghost" : ""),
+    class:
+      "menu-sep" +
+      (isSelected(selected, "separator", node.id) ? " selected" : "") +
+      (hidden || autoGhost ? " ghost" : "") +
+      (autoGhost ? " auto-hidden" : ""),
     "data-sep-id": node.id,
-    title: `${node.id} — click to edit label / hide separator`,
+    title:
+      `${node.id} — left-click: edit · right-click: hide separator` +
+      (autoGhost ? " · auto-hidden: leftover separator with nothing visible around it" : ""),
     role: "separator",
   });
 

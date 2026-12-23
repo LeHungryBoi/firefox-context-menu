@@ -79,6 +79,12 @@ Settings are auto-saved in `localStorage` (per browser, nothing leaves your
 machine); **Export** / **Import** in the toolbar move a configuration between
 browsers or machines as a JSON file.
 
+Hiding items with CSS bypasses Firefox's own separator cleanup, which would
+leave leading, trailing or stacked separators behind. The generated CSS
+re-runs that cleanup at runtime for every context (`:has()` /
+`:nth-child(… of …)`), and the preview shows the auto-hidden separators as
+ghosts with a tooltip.
+
 The copied command is the readable deploy script Base64-encoded and run via
 `powershell -EncodedCommand`, so it pastes and executes in one go (the dialog
 shows the readable script for reference). It writes `chrome/userChrome.css` into your Firefox
