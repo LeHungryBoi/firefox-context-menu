@@ -1,0 +1,39 @@
+name: Rolling build release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rolling-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Publish rolling release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v0.1.${{ github.run_number }}"
+          cp dist/index.html Firefox-Context-Menu-Editor.html
+          gh release create "$TAG" "Firefox-Context-Menu-Editor.html" \
+            --target "$GITHUB_SHA" \
+            --title "Build $TAG" \
+            --notes "Automated build of commit $GITHUB_SHA. Rolling build, not a versioned release." \
+            --prerelease
