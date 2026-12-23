@@ -1,0 +1,275 @@
+/* Simulated Firefox context menu (stage, rows, icons, separators). */
+/* ---------- context menu preview ---------- */
+
+.menu {
+  --preview-icon-size: 16px;
+  --preview-menu-font: 13px;
+  width: fit-content;
+  min-width: 270px;
+  max-width: min(500px, 100%);
+  background: var(--menu-bg);
+  color: var(--menu-text);
+  border: 1px solid var(--menu-border);
+  border-radius: 8px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  padding: 5px 0;
+  font-size: var(--preview-menu-font);
+  line-height: 1.35;
+  user-select: none;
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 4px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  position: relative;
+  min-height: 29px;
+}
+
+.menu-row:hover {
+  background: var(--menu-hover);
+}
+
+.menu-row.selected {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.menu-row.ghost {
+  opacity: 0.42;
+}
+
+.menu-row.ghost .row-label {
+  text-decoration: line-through;
+}
+
+.menu-row.disabled-row {
+  color: #a8a7b0;
+}
+
+.row-icon {
+  width: var(--preview-icon-size);
+  height: var(--preview-icon-size);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  color: currentColor;
+}
+
+.row-icon.editable {
+  cursor: pointer;
+  outline: 1px dashed transparent;
+  outline-offset: 2px;
+}
+
+.row-row:hover .row-icon,
+.menu-row:hover .row-icon.editable {
+  outline-color: rgba(255, 255, 255, 0.28);
+}
+
+.row-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.row-icon img {
+  width: 16px;
+  height: 16px;
+  display: block;
+  object-fit: contain;
+}
+
+.row-icon.empty::after {
+  content: "";
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.menu-row:hover .row-icon.empty::after {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.menu-row.selected .row-icon.empty::after {
+  background: var(--accent);
+}
+
+.row-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.row-tag {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: #cfced7;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  padding: 1px 5px;
+  flex: 0 0 auto;
+}
+
+.row-tag.hidden-tag {
+  color: #ffd2d5;
+  background: rgba(224, 108, 117, 0.28);
+}
+
+.submenu-arrow {
+  flex: 0 0 auto;
+  color: #d9d8e1;
+  font-size: 16px;
+  line-height: 1;
+  transform: translateY(-1px);
+  margin-left: 4px;
+}
+
+.row-check {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border: 1px solid #8b8a96;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: #fbfbfe;
+}
+
+.row-check.radio {
+  border-radius: 50%;
+}
+
+.menu-sep {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 4px;
+  padding: 4px 12px;
+  cursor: pointer;
+  min-height: 15px;
+}
+
+.menu-sep .sep-preview-label {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+}
+
+.menu-sep .sep-preview-label.uppercase-off {
+  text-transform: none;
+}
+
+.menu-sep .sep-preview-label svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.menu-sep .sep-preview-label img {
+  width: 12px;
+  height: 12px;
+  display: block;
+  object-fit: contain;
+}
+
+.menu-sep .sep-preview-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--menu-separator);
+  border-radius: 1px;
+}
+
+.menu-sep:hover .sep-preview-line {
+  background: #9c9ba8;
+}
+
+.menu-sep.selected {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  border-radius: 4px;
+}
+
+.menu-sep.ghost {
+  opacity: 0.42;
+}
+
+.menu-sep.ghost .sep-preview-line {
+  background: repeating-linear-gradient(90deg, var(--menu-separator) 0 4px, transparent 4px 8px);
+}
+
+.menu-sep.unnamed {
+  cursor: default;
+}
+
+.menu-sep.custom-line .sep-preview-line {
+  background: var(--custom-line, var(--menu-separator));
+}
+
+.nav-group {
+  display: flex;
+  align-items: stretch;
+  margin: 0 4px;
+}
+
+.nav-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 0;
+  border-radius: 4px;
+  cursor: pointer;
+  color: currentColor;
+  position: relative;
+}
+
+.nav-btn:hover {
+  background: var(--menu-hover);
+}
+
+.nav-btn.selected {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.nav-btn.ghost {
+  opacity: 0.35;
+}
+
+.nav-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.nav-btn .hidden-mark {
+  position: absolute;
+  right: 4px;
+  top: 3px;
+  font-size: 9px;
+  line-height: 1;
+  color: #ffd2d5;
+}
+
+.submenu-block {
+  margin-left: 14px;
+  border-left: 1px solid var(--border-soft);
+  padding-left: 4px;
+  margin-top: 2px;
+  margin-bottom: 4px;
+}
+

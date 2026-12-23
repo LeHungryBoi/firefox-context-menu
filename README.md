@@ -1,0 +1,69 @@
+# Firefox Context Menu Editor
+
+A single-file web app for visually editing Firefox's page right-click menu
+(`#contentAreaContextMenu`): hide/restore items, assign SVG icons, label
+separator lines, and tune separator spacing. It generates `userChrome.css`
+and a copyable PowerShell deploy script.
+
+## How do I open this project?
+
+The final product is **one file**: `dist/index.html` (~86 KB with all CSS and
+JS inlined). Double-click it in any browser — no server, no install, no
+network access needed.
+
+```sh
+# Windows
+start dist/index.html
+```
+
+The file is self-contained, so you can copy it anywhere or attach it to a
+GitHub release as-is:
+
+```sh
+cp dist/index.html Firefox-Context-Menu-Editor.html
+```
+
+## Project layout
+
+Everything you can edit lives in `src/`, everything generated lives in
+`dist/` — which contains exactly one built file, `index.html`.
+
+- `src/index.html` is the page shell (toolbar, preview stage, inspector,
+  deploy dialog). The build inlines the bundled CSS and JS into it.
+- The logic lives as modular ES modules under `src/`; esbuild bundles them
+  into `dist/app.js` / `dist/app.css` **in memory only** and injects both
+  into the shell, so the output is a single HTML file with no external
+  references.
+- `dist/` is git-ignored build output. To ship it, build once and upload the
+  file (e.g. as a GitHub release asset).
+
+## Editing the source (development)
+
+```sh
+npm install
+npm run build    # one-off rebuild of dist/index.html
+npm run watch    # rebuild automatically on every src/ change
+```
+
+Reload `dist/index.html` in the browser after each build/watch output.
+
+## Using the editor
+
+1. Open `dist/index.html` in a browser (Firefox or Chrome both work; the
+   preview approximates Firefox on Windows).
+2. Pick a **Preview context** (`page`, `link`, `image`, `video`, `selection`,
+   `editable`, or `all`) to see the menu as Firefox shows it in that state.
+3. Click an item to hide/restore it (hidden items stay visible as dimmed
+   ghosts), click an icon slot to assign an SVG icon, click a separator to
+   give it a label, and use the **Separator style** card for spacing.
+4. Click **Copy PowerShell deploy**, paste into an *elevated* PowerShell
+   window, press Enter, then restart Firefox.
+
+The deploy script writes `chrome/userChrome.css` into your Firefox
+profile(s), enables `toolkit.legacyUserProfileCustomizations.stylesheets`
+via `user.js`, and asks you to restart Firefox. **Copy CSS** /
+**Download userChrome.css** are available for manual deployment instead.
+Settings are saved in `localStorage`; nothing leaves your machine.
+
+For the full architecture, data model, and CSS-generation details, see
+[index.md](index.md).

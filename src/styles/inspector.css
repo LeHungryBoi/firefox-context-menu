@@ -1,0 +1,218 @@
+/* Right-hand inspector cards and editing controls. */
+/* ---------- inspector ---------- */
+
+.inspector {
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  max-height: calc(100vh - 57px);
+  position: sticky;
+  top: 57px;
+}
+
+.insp-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.insp-card h3 {
+  font-size: 13px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.insp-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.type-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: rgba(91, 141, 238, 0.2);
+  color: #b8cdfb;
+  border: 1px solid rgba(91, 141, 238, 0.35);
+}
+
+.type-badge.sep {
+  background: rgba(115, 216, 115, 0.14);
+  color: #b5eab5;
+  border-color: rgba(115, 216, 115, 0.3);
+}
+
+.insp-id {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 2px 5px;
+  border-radius: 4px;
+  word-break: break-all;
+}
+
+.insp-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.field > label,
+.field > span.field-label {
+  font-weight: 600;
+}
+
+.field input[type="text"],
+.field textarea,
+.field select {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.icon-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.preset-btn:hover {
+  border-color: var(--accent);
+  background: #262a36;
+}
+
+.preset-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.icon-current {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-current-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--text);
+}
+
+.icon-current-box svg,
+.icon-current-box img {
+  width: 18px;
+  height: 18px;
+  display: block;
+  object-fit: contain;
+}
+
+.icon-current-text {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.grid2 label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.grid2 input[type="number"] {
+  width: 100%;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.check-row input {
+  accent-color: var(--accent);
+}
+
+.deploy-help p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #dedde5;
+}
+
+.deploy-help code {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.07);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.empty-inspector {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+

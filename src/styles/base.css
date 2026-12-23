@@ -1,0 +1,51 @@
+/* Theme variables, resets and shared controls. */
+:root {
+  --bg: #1c1b22;
+  --bg-panel: #23222b;
+  --bg-raised: #2b2a33;
+  --border: #3f3e48;
+  --border-soft: #33323c;
+  --text: #fbfbfe;
+  --muted: #b5b4bd;
+  --accent: #5b8dee;
+  --accent-strong: #3f7de8;
+  --danger: #e06c75;
+  --ok: #73d873;
+  --menu-bg: #2b2a33;
+  --menu-border: #5b5b66;
+  --menu-text: #fbfbfe;
+  --menu-hover: #52525e;
+  --menu-separator: #6b6b78;
+  --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+

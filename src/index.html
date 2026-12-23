@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Firefox Context Menu Editor</title>
+  <link rel="stylesheet" href="dist/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Firefox Context Menu Editor</h1>
+      <span class="sub" id="version-sub">Page right-click menu</span>
+    </div>
+    <div class="toolbar">
+      <label class="scenario-picker">
+        Preview context
+        <select id="scenario"></select>
+      </label>
+      <button id="btn-reset" class="btn ghost" type="button" title="Clear all hides, icons and separator settings">Reset changes</button>
+      <button id="btn-copy" class="btn primary" type="button" title="Generate a PowerShell script that installs userChrome.css and copy it">Copy PowerShell deploy</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="preview-pane">
+      <div class="preview-head">
+        <span>Preview</span>
+        <span class="hint">Click an item to hide / restore it &middot; click an icon slot to edit its SVG icon &middot; click a separator to give it a label</span>
+      </div>
+      <div class="stage" id="stage">
+        <div class="menu" id="menu" role="menu" aria-label="Context menu preview"></div>
+      </div>
+      <details class="output-details" id="css-details">
+        <summary>Generated userChrome.css</summary>
+        <div class="output-body">
+          <div class="output-actions">
+            <button id="btn-copy-css" class="btn" type="button">Copy CSS</button>
+            <button id="btn-download-css" class="btn" type="button">Download userChrome.css</button>
+          </div>
+          <pre id="css-output"></pre>
+        </div>
+      </details>
+    </section>
+
+    <aside class="inspector">
+      <div id="selection-inspector"></div>
+
+      <div class="insp-card" id="style-inspector">
+        <h3>Separator style</h3>
+        <div class="grid2">
+          <label>Gap (px)
+            <input type="number" id="sep-gap" min="0" max="40" step="1">
+          </label>
+          <label>Line width (px)
+            <input type="number" id="sep-thickness" min="1" max="6" step="0.5">
+          </label>
+          <label>Row padding (px)
+            <input type="number" id="sep-padding" min="0" max="30" step="1" placeholder="stock">
+          </label>
+          <label>Label size (px)
+            <input type="number" id="sep-fontsize" min="6" max="24" step="1">
+          </label>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="sep-uppercase">
+          Uppercase separator labels
+        </label>
+        <p class="hint">Applies to all top-level separators in the page context menu. Leave row padding empty to use Firefox's stock spacing.</p>
+      </div>
+
+      <div class="insp-card deploy-help">
+        <h3>How deploying works</h3>
+        <p><strong>Copy PowerShell deploy</strong> copies a script containing the generated CSS. Paste it into an elevated PowerShell window and press Enter. It finds your Firefox profile(s), writes <code>chrome/userChrome.css</code>, enables <code>toolkit.legacyUserProfileCustomizations.stylesheets</code> in <code>user.js</code>, then asks you to restart Firefox.</p>
+        <p class="hint">The preview in this page is an approximation of Firefox on Windows. Your real menu follows your Firefox theme and version-specific visibility logic.</p>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="deploy-dialog">
+    <form method="dialog">
+      <h2>Deploy to Firefox</h2>
+      <ol>
+        <li>The PowerShell script has been copied to your clipboard.</li>
+        <li>Open <strong>PowerShell as Administrator</strong>.</li>
+        <li>Paste with <kbd>Ctrl</kbd>+<kbd>V</kbd> and press <kbd>Enter</kbd>.</li>
+        <li>Restart Firefox to apply the changes.</li>
+      </ol>
+      <p class="hint" id="dialog-note">If copying failed, select the script below and copy it manually.</p>
+      <textarea id="script-output" readonly rows="12" spellcheck="false"></textarea>
+      <div class="dialog-actions">
+        <button id="btn-dialog-copy" class="btn primary" type="button">Copy again</button>
+        <button class="btn" value="close">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="dist/app.js"></script>
+</body>
+</html>

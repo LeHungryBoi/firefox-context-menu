@@ -1,0 +1,14 @@
+{
+  "name": "firefox-context-menu-editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Static web editor that generates userChrome.css for Firefox's page context menu and a copyable PowerShell deploy script.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
