@@ -58,6 +58,24 @@ npm run watch    # rebuild automatically on every src/ change
 
 Reload `dist/index.html` in the browser after each build/watch output.
 
+## Verifying the generated CSS in real Firefox
+
+`userChrome.css` only loads at Firefox startup, so restart Firefox after
+deploying before judging the result. Two helpers exist for the verify loop:
+
+```sh
+# Print the visible menu sequence per context for src/data/default-profile.js
+node scripts/simulate.mjs
+
+# Write the generated userChrome.css to stdout (deploy without the GUI)
+node scripts/simulate.mjs --css > "<profile>/chrome/userChrome.css"
+```
+
+`test-page.html` is a minimal right-click target page (plain text, link,
+image, text input) for manually checking each context menu after a restart.
+Keep in mind: the separator between the builtin menu block and installed
+extensions (e.g. SingleFile) is intentional and must stay.
+
 ## Using the editor
 
 1. Open `dist/index.html` in a browser (Firefox or Chrome both work; the
