@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "firefox_project": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@mozilla/firefox-mcp@latest",
+        "--connectExisting",
+        "--marionettePort",
+        "2828"
+      ]
+    }
+  }
+}
