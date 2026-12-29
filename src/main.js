@@ -5,7 +5,7 @@ import { renderSelectionInspector, initStyleControls, syncStyleInputs } from "./
 import { generateCSS } from "./css.js";
 import { generatePowerShell, buildDeployCommand } from "./powershell.js";
 import { copyText, downloadFile, showToast } from "./clipboard.js";
-import { MENU_DATA, searchItems } from "./menu-model.js";
+import { getMenu, getNodeMenuId, getScenario, labelFor, MENU_DATA, searchItems } from "./menu-model.js";
 import { el } from "./dom.js";
 import {
   getState,
@@ -69,12 +69,17 @@ const ctl = {
 
 function initScenarioSelect() {
   const select = document.getElementById("scenario");
-  for (const sc of MENU_DATA.scenarios) {
-    const opt = document.createElement("option");
-    opt.value = sc.id;
-    opt.textContent = sc.label;
-    if (sc.id === getState().scenario) opt.selected = true;
-    select.appendChild(opt);
+  for (const menu of MENU_DATA.menus) {
+    const group = document.createElement("optgroup");
+    group.label = menu.label;
+    for (const sc of menu.scenarios) {
+      const opt = document.createElement("option");
+      opt.value = sc.id;
+      opt.textContent = sc.label;
+      if (sc.id === getState().scenario) opt.selected = true;
+      group.appendChild(opt);
+    }
+    select.appendChild(group);
   }
   select.addEventListener("change", () => {
     getState().scenario = select.value;
@@ -131,13 +136,8 @@ function initButtons() {
   });
 }
 
-function scenarioLabel(id) {
-  const sc = MENU_DATA.scenarios.find((s) => s.id === id);
-  return sc ? sc.label : id;
-}
-
 /* Live search: list matching items while typing; picking one switches the
-   preview context if needed, scrolls to the row and flashes a highlight. */
+   preview menu/scenario if needed, scrolls to the row and flashes a highlight. */
 function initSearch(ctl) {
   const input = document.getElementById("menu-search");
   const panel = document.getElementById("search-results");
@@ -150,13 +150,20 @@ function initSearch(ctl) {
 
   const gotoItem = (item) => {
     const state = getState();
+    const menu = getMenu(item.menuId || getNodeMenuId(item.id));
     const contexts = item.contexts || [];
-    if (state.scenario !== "all" && !contexts.includes(state.scenario)) {
+    const cur = getScenario(state.scenario);
+    const visibleHere = cur && contexts.includes(cur.id);
+    if (menu && (!cur || cur.menu !== menu.id || (!cur.all && !visibleHere))) {
       const next =
-        MENU_DATA.scenarios.map((s) => s.id).find((id) => id !== "all" && contexts.includes(id)) || "all";
-      state.scenario = next;
-      saveState();
-      document.getElementById("scenario").value = next;
+        menu.scenarios.find((s) => !s.all && contexts.includes(s.id)) ||
+        menu.scenarios.find((s) => s.all) ||
+        menu.scenarios[0];
+      if (next) {
+        state.scenario = next.id;
+        saveState();
+        document.getElementById("scenario").value = next.id;
+      }
     }
     ctl.select("item", item.id);
     close();
@@ -184,15 +191,21 @@ function initSearch(ctl) {
     if (!items.length) {
       panel.appendChild(el("div", { class: "search-empty", text: "No matching menu items." }));
     }
+    const cur = getScenario(getState().scenario);
     for (const item of items) {
       const row = el("button", { type: "button", class: "search-result" });
-      row.appendChild(el("span", { class: "sr-label", text: item.label || item.id }));
+      const menu = getMenu(item.menuId);
+      const label = cur && cur.menu === item.menuId ? labelFor(item, cur.id) : item.label || item.id;
+      row.appendChild(el("span", { class: "sr-label", text: label }));
       row.appendChild(el("code", { class: "sr-id", text: item.id || "(no id)" }));
-      const contexts = item.contexts || ["all"];
+      const contexts = item.contexts || [];
+      const scoped = menu
+        ? menu.scenarios.filter((sc) => !sc.all && contexts.includes(sc.id)).map((sc) => sc.label)
+        : [];
       row.appendChild(
         el("span", {
           class: "sr-contexts",
-          text: contexts.includes("all") ? "All contexts" : contexts.map(scenarioLabel).join(" · "),
+          text: `${menu ? menu.label + " · " : ""}${scoped.length ? scoped.join(" · ") : "All items only"}`,
         })
       );
       row.addEventListener("click", () => gotoItem(item));
@@ -254,7 +267,7 @@ function initBackup(ctl) {
 
 function init() {
   loadState();
-  document.getElementById("version-sub").textContent = `Firefox ${MENU_DATA.firefox} · page right-click menu`;
+  document.getElementById("version-sub").textContent = `Firefox ${MENU_DATA.firefox} · page, tab & tab strip menus`;
   initScenarioSelect();
   initStyleControls(ctl);
   initButtons();

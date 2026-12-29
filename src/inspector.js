@@ -2,7 +2,7 @@
 
 import { el, renderIconElement, svgForPreview } from "./dom.js";
 import { PRESETS } from "./icons.js";
-import { getNode, isCheckLike } from "./menu-model.js";
+import { getNode, getScenario, isCheckLike, labelFor } from "./menu-model.js";
 import { getState, getSelected, isHidden, DEFAULT_SEP_STYLE, saveState } from "./state.js";
 import { analyzeScenario } from "./separators.js";
 
@@ -92,7 +92,7 @@ function renderItemInspector(node, ctl) {
       el("code", { class: "insp-id", text: node.id || "(no id)" }),
     ])
   );
-  card.appendChild(el("div", { class: "insp-name", text: node.label }));
+  card.appendChild(el("div", { class: "insp-name", text: labelFor(node, state.scenario) }));
 
   const actions = el("div", { class: "row-actions" });
   const hideBtn = el("button", {
@@ -108,7 +108,16 @@ function renderItemInspector(node, ctl) {
     card.appendChild(
       el("p", {
         class: "hint",
-        text: "Submenu contents appear in the preview when the context is set to All items.",
+        text: "Submenu contents appear in the preview when the scenario is set to All items.",
+      })
+    );
+  }
+
+  if (node.dynamic) {
+    card.appendChild(
+      el("p", {
+        class: "hint",
+        text: `Created at runtime by Firefox (no fixed id). It is targeted by its CSS selector ${node.selector} in the generated stylesheet.`,
       })
     );
   }
@@ -207,9 +216,10 @@ function renderSeparatorInspector(node, ctl) {
   actions.appendChild(hideBtn);
   card.appendChild(actions);
 
-  if (!hidden && getState().scenario !== "all") {
+  const scenario = getScenario(getState().scenario);
+  if (!hidden && scenario && !scenario.all) {
     const hiddenIds = new Set(Object.keys(state.hidden).filter((id) => state.hidden[id]));
-    if (analyzeScenario(getState().scenario, hiddenIds).autoHidden.has(node.id)) {
+    if (analyzeScenario(scenario.id, hiddenIds).autoHidden.has(node.id)) {
       card.appendChild(
         el("p", {
           class: "hint",

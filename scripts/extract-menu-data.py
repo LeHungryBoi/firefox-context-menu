@@ -160,6 +160,130 @@ NAV_IDS = {
     "context-bookmarkpage",
 }
 
+# ---------------------------------------------------------------------------
+# Tab context menu (#tabContextMenu) and the empty tab strip menu
+# (#toolbar-context-menu as shown when right-clicking the vertical tabs strip).
+#
+# Which preview scenarios show each top-level item mirrors
+# TabContextMenu.updateContextMenu() in tabbrowser/tab-context-menu.js for the
+# default prefs (classic layout, vertical tabs, no tab groups, no sync, tab
+# notes off, content sharing off, container tabs + split view + unload on).
+# Scenarios: "tab" (one tab), "tab-multi" (multiple tabs selected),
+# "tab-all" (everything, including runtime/pref-gated items and submenu pages).
+# ---------------------------------------------------------------------------
+
+TAB_SCENARIOS = [
+    {"id": "tab", "label": "Single tab"},
+    {"id": "tab-multi", "label": "Multiple tabs"},
+    {"id": "tab-all", "label": "All items", "all": True},
+]
+
+TAB_CONTEXTS = {
+    "context_openANewTab": ["tab", "tab-multi"],
+    "context_moveTabToNewGroup": ["tab", "tab-multi"],
+    "context_moveTabToSplitView": ["tab", "tab-multi"],
+    "context_openAndOrganizeSeparator": ["tab", "tab-multi"],
+    "context_reloadTab": ["tab"],
+    "context_reloadSelectedTabs": ["tab-multi"],
+    "context_toggleMuteTab": ["tab"],
+    "context_toggleMuteSelectedTabs": ["tab-multi"],
+    "context_pinTab": ["tab"],
+    "context_pinSelectedTabs": ["tab-multi"],
+    "context_unloadTab": ["tab", "tab-multi"],
+    "context_duplicateTab": ["tab"],
+    "context_duplicateTabs": ["tab-multi"],
+    "context_tabStateSeparator": ["tab", "tab-multi"],
+    "context_bookmarkSelectedTabs": ["tab-multi"],
+    "context_bookmarkTab": ["tab"],
+    "context_moveTabOptions": ["tab", "tab-multi"],
+    "context_reopenInContainer": ["tab", "tab-multi"],
+    "context_selectAllTabs": ["tab", "tab-multi"],
+    "context_tabToolsSeparator": ["tab", "tab-multi"],
+    "context_closeTab": ["tab", "tab-multi"],
+    "context_closeDuplicateTabs": ["tab", "tab-multi"],
+    "context_closeTabOptions": ["tab", "tab-multi"],
+    "context_undoCloseTab": ["tab", "tab-multi"],
+}
+
+# Labels that TabContextMenu sets at runtime instead of static markup
+# (vertical-tabs wording + classic layout wording).
+TAB_L10N_OVERRIDES = {
+    "context_openANewTab": "tab-context-new-tab-open-vertical",
+    "context_toggleMuteTab": "tabbrowser-context-mute-tab",
+    "context_toggleMuteSelectedTabs": "tabbrowser-context-mute-selected-tabs",
+    "context_moveTabToSplitView": "tab-context-add-split-view",
+    "context_moveTabToGroup": "tab-context-move-tab-to-group",
+    "context_closeTabsToTheStart": "close-tabs-to-the-start-vertical",
+    "context_closeTabsToTheEnd": "close-tabs-to-the-end-vertical",
+    "context_askChat": None,  # built dynamically by GenAI; manual label below
+    "context_askChatSummarize": None,
+}
+TAB_L10N_MULTI_OVERRIDES = {
+    "context_moveTabToSplitView": "tab-context-open-in-split-view",
+}
+# Items whose label changes with the number of selected tabs.
+TAB_MULTI_COUNT_IDS = {
+    "context_closeTab",
+    "context_moveTabOptions",
+    "context_moveTabToNewGroup",
+    "context_moveTabToGroup",
+    "context_unloadTab",
+}
+
+# The vertical tab strip's empty-area menu is #toolbar-context-menu with only
+# the tabbar-context items + sidebar customization items visible.
+TOOLBAR_SCENARIOS = [
+    {"id": "tabstrip", "label": "Empty tab strip (single tab)"},
+    {"id": "tabstrip-multi", "label": "Empty tab strip (multiple tabs)"},
+]
+
+TOOLBAR_STRIP_CONTEXTS = {
+    "toolbar-context-openANewTab": ["tabstrip", "tabstrip-multi"],
+    "toolbarNavigatorItemsMenuSeparator": ["tabstrip", "tabstrip-multi"],
+    "toolbar-context-reloadSelectedTab": ["tabstrip"],
+    "toolbar-context-reloadSelectedTabs": ["tabstrip-multi"],
+    "toolbar-context-bookmarkSelectedTab": ["tabstrip"],
+    "toolbar-context-bookmarkSelectedTabs": ["tabstrip-multi"],
+    "toolbar-context-selectAllTabs": ["tabstrip", "tabstrip-multi"],
+    "toolbar-context-undoCloseTab": ["tabstrip", "tabstrip-multi"],
+    "tabbarItemsMenuSeparator": ["tabstrip", "tabstrip-multi"],
+    "toolbar-context-customize-sidebar": ["tabstrip", "tabstrip-multi"],
+    "toolbar-context-toggle-vertical-tabs": ["tabstrip", "tabstrip-multi"],
+}
+
+TOOLBAR_L10N_OVERRIDES = {
+    "toolbar-context-toggle-vertical-tabs": "toolbar-context-turn-off-vertical-tabs",
+}
+
+# Extra runtime-created items that live in one of the managed menus and can be
+# targeted by a CSS selector instead of an id (inserted in document order
+# relative to the given node id).
+EXTRA_NODES = {
+    "tabContextMenu": [
+        {
+            "after": "context_moveTabOptions",
+            "node": {
+                "type": "menu",
+                "id": "context_shareTab",
+                "selector": ".share-tab-url-item",
+                "label": "Share",
+                "contexts": ["tab", "tab-multi"],
+                "dynamic": True,
+            },
+        }
+    ]
+}
+
+# Default FTL arguments used when resolving labels (single selection).
+DEFAULT_FTL_ARGS = {
+    "tabCount": 1,
+    "splitViewCount": 1,
+    "groupCount": 1,
+    "containerName": "Container",
+    "profileName": "Profile",
+}
+MULTI_FTL_ARGS = {**DEFAULT_FTL_ARGS, "tabCount": 2}
+
 
 class OmniJa:
     """Minimal reader for Firefox omni.ja archives.
@@ -256,14 +380,88 @@ def parse_ftl(texts):
                 if not stripped:
                     continue
                 m = re.match(r"^\.([a-zA-Z-]+)\s*=\s*(.*)$", stripped)
-                if m:
+                # Attribute definitions sit at 4-space indentation; deeper
+                # indented lines (e.g. a multiline attribute value) are
+                # continuations of the current value/attribute instead.
+                if m and not line.startswith("        "):
                     mode = m.group(1)
                     cur["attrs"][mode] = m.group(2).strip()
-                elif line.startswith("    ") and mode != "value" and not stripped.startswith("{"):
-                    cur["attrs"][mode] += " " + stripped
                 elif line.startswith("    ") and mode == "value":
-                    cur["value"] += " " + stripped
+                    cur["value"] = (cur["value"] + " " + stripped).strip()
+                elif line.startswith("    ") and mode:
+                    cur["attrs"][mode] = (cur["attrs"][mode] + " " + stripped).strip()
     return entries
+
+
+MANUAL_TERMS = {
+    "-brand-short-name": "Firefox",
+    "-relay-brand-short-name": "Firefox Relay",
+}
+
+
+def _eval_placeable(inner, args):
+    text = inner.strip()
+    if "->" in text:
+        head, body = text.split("->", 1)
+        var = head.strip().lstrip("$").strip()
+        wanted = str(args.get(var, ""))
+        tokens = list(re.finditer(r"(\*?)\[([A-Za-z0-9_-]+)\]", body))
+        chosen = None
+        fallback = None
+        for idx, match in enumerate(tokens):
+            start = match.end()
+            end = tokens[idx + 1].start() if idx + 1 < len(tokens) else len(body)
+            variant = body[start:end].strip()
+            token = match.group(2)
+            is_default = match.group(1) == "*" or token == "*"
+            if is_default:
+                fallback = variant
+            elif token == wanted and chosen is None:
+                chosen = variant
+        return _resolve_ftl(chosen if chosen is not None else (fallback or ""), args)
+    if text.startswith("$"):
+        return str(args.get(text[1:].strip(), ""))
+    return MANUAL_TERMS.get(text, "")
+
+
+def _resolve_ftl(text, args):
+    if not text:
+        return ""
+    out = []
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch != "{":
+            out.append(ch)
+            i += 1
+            continue
+        depth = 0
+        j = i
+        while j < len(text):
+            if text[j] == "{":
+                depth += 1
+            elif text[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        if j >= len(text):
+            out.append(text[i:])
+            break
+        out.append(_eval_placeable(text[i + 1 : j], args))
+        i = j + 1
+    return "".join(out).strip()
+
+
+def ftl_label(l10n_id, entries, args=DEFAULT_FTL_ARGS):
+    if not l10n_id:
+        return ""
+    entry = entries.get(l10n_id)
+    if not entry:
+        return ""
+    raw = entry["attrs"].get("label") or entry["attrs"].get("aria-label") or entry["value"] or ""
+    label = _resolve_ftl(raw, args)
+    return re.sub(r"\{[^}]*\}", "", label).strip()
 
 
 def detect_version(firefox_dir):
@@ -295,19 +493,60 @@ def get_label(el, entries):
     node_id = attrs.get("id", "")
     if node_id in MANUAL_LABELS_PRIORITY:
         return MANUAL_LABELS[node_id]
-    l10n_id = attrs.get("data-l10n-id")
-    entry = entries.get(l10n_id) if l10n_id else None
-    label = ""
-    if entry:
-        label = entry["attrs"].get("label") or entry["attrs"].get("aria-label") or entry["value"] or ""
-    label = label.replace("{ $containerName }", "Container").replace("{ -relay-brand-short-name }", "Firefox Relay")
-    label = re.sub(r"\{[^}]*\}", "", label).strip()
+    l10n_id = attrs.get("data-l10n-id") or attrs.get("data-lazy-l10n-id")
+    label = ftl_label(l10n_id, entries)
     if not label:
-        label = MANUAL_LABELS.get(attrs.get("id", ""), l10n_id or "")
+        label = MANUAL_LABELS.get(node_id, l10n_id or "")
     return label
 
 
-def convert(el, entries):
+def tab_contexts(node_id):
+    return TAB_CONTEXTS.get(node_id, ["tab-all"])
+
+
+def tab_label(el, entries, multi=False):
+    attrs = el.attrib
+    node_id = attrs.get("id", "")
+    if node_id == "context_askChat":
+        return "Ask an AI Chatbot"
+    if node_id == "context_askChatSummarize":
+        return "Summarize Page"
+    if node_id == "context_createAITab":
+        return "New AI Tab"
+    if multi and node_id in TAB_L10N_MULTI_OVERRIDES:
+        l10n_id = TAB_L10N_MULTI_OVERRIDES[node_id]
+    elif node_id in TAB_L10N_OVERRIDES and TAB_L10N_OVERRIDES[node_id]:
+        l10n_id = TAB_L10N_OVERRIDES[node_id]
+    else:
+        l10n_id = attrs.get("data-l10n-id") or attrs.get("data-lazy-l10n-id") or ""
+    args = MULTI_FTL_ARGS if (multi and node_id in TAB_MULTI_COUNT_IDS) else DEFAULT_FTL_ARGS
+    label = ftl_label(l10n_id, entries, args)
+    if not label:
+        label = MANUAL_LABELS.get(node_id, l10n_id or "")
+    return label
+
+
+def tab_label_multi(el, entries):
+    single = tab_label(el, entries, False)
+    multi = tab_label(el, entries, True)
+    return multi if multi and multi != single else ""
+
+
+def strip_label(el, entries):
+    node_id = el.attrib.get("id", "")
+    l10n_id = TOOLBAR_L10N_OVERRIDES.get(node_id) or el.attrib.get("data-l10n-id") or el.attrib.get("data-lazy-l10n-id") or ""
+    label = ftl_label(l10n_id, entries)
+    if not label:
+        label = MANUAL_LABELS.get(node_id, l10n_id or "")
+    return label
+
+
+def convert(el, entries, options=None):
+    options = options or {}
+    contexts_fn = options.get("contexts", contexts_for)
+    label_fn = options.get("label") or (lambda e, multi=False: get_label(e, entries))
+    multi_fn = options.get("multi_label")
+
     tag = el.tag.split("}")[-1]
     if tag == "script" or tag not in ("menuitem", "menu", "menuseparator", "menugroup"):
         return None
@@ -315,18 +554,22 @@ def convert(el, entries):
     node_id = attrs.get("id") or None
 
     if tag == "menuseparator":
-        return {"type": "separator", "id": node_id, "contexts": contexts_for(node_id)}
+        return {"type": "separator", "id": node_id, "contexts": contexts_fn(node_id)}
 
     if tag == "menugroup":
-        children = [c for c in (convert(ch, entries) for ch in list(el)) if c]
-        return {"type": "group", "id": node_id, "contexts": contexts_for(node_id), "children": children}
+        children = [c for c in (convert(ch, entries, options) for ch in list(el)) if c]
+        return {"type": "group", "id": node_id, "contexts": contexts_fn(node_id), "children": children}
 
     node = {
         "type": "menu" if tag == "menu" else "item",
         "id": node_id,
-        "label": get_label(el, entries),
-        "contexts": contexts_for(node_id),
+        "label": label_fn(el, False),
+        "contexts": contexts_fn(node_id),
     }
+    if multi_fn:
+        multi = multi_fn(el)
+        if multi:
+            node["labelMulti"] = multi
     if attrs.get("type") in ("checkbox", "radio"):
         node["kind"] = attrs["type"]
     cls = attrs.get("class", "")
@@ -336,7 +579,18 @@ def convert(el, entries):
         node["builtinIcon"] = node_id.replace("context-", "")
     if node_id in BADGE_RULES:
         node["badge"] = BADGE_RULES[node_id]
-    children = [c for c in (convert(ch, entries) for ch in list(el)) if c]
+    children = []
+    for ch in list(el):
+        ch_tag = ch.tag.split("}")[-1]
+        if ch_tag == "menupopup":
+            for sub in list(ch):
+                converted = convert(sub, entries, options)
+                if converted:
+                    children.append(converted)
+        else:
+            converted = convert(ch, entries, options)
+            if converted:
+                children.append(converted)
     if children:
         node["children"] = children
     return node
@@ -366,40 +620,101 @@ def main():
     browser_archive = open_archive(browser_jar)
     toolkit_archive = open_archive(toolkit_jar)
     xhtml_text = read_zip_text(browser_archive, "chrome/browser/content/browser/browser.xhtml")
-    ftl_texts = [
-        find_ftl(browser_archive, toolkit_archive, name)
-        for name in (
-            "browserContext.ftl",
-            "textActions.ftl",
-            "translations.ftl",
-            "miniWindow.ftl",
-            "aiWindow.ftl",
-        )
-    ]
+    ftl_texts = []
+    for archive, prefix in (
+        (browser_archive, "localization/en-US/browser/"),
+        (toolkit_archive, "localization/en-US/toolkit/global/"),
+    ):
+        names = archive.namelist() if isinstance(archive, zipfile.ZipFile) else archive.names()
+        for name in sorted(names):
+            if name.startswith(prefix) and name.endswith(".ftl"):
+                ftl_texts.append(read_zip_text(archive, name))
     entries = parse_ftl(ftl_texts)
 
     root = ET.fromstring(xhtml_text)
-    menu = root.find('.//*[@id="contentAreaContextMenu"]')
-    if menu is None:
-        sys.exit("contentAreaContextMenu not found in browser.xhtml")
-    nodes = [c for c in (convert(ch, entries) for ch in list(menu)) if c]
-    fill_missing_labels(nodes)
+
+    def popup_children(popup_id):
+        popup = root.find(f'.//*[@id="{popup_id}"]')
+        if popup is None:
+            sys.exit(f"{popup_id} not found in browser.xhtml")
+        return list(popup)
+
+    page_nodes = [c for c in (convert(ch, entries) for ch in popup_children("contentAreaContextMenu")) if c]
+    fill_missing_labels(page_nodes)
+
+    tab_options = {
+        "contexts": tab_contexts,
+        "label": lambda el, multi=False: tab_label(el, entries, multi),
+        "multi_label": lambda el: tab_label_multi(el, entries),
+    }
+    tab_nodes = [c for c in (convert(ch, entries, tab_options) for ch in popup_children("tabContextMenu")) if c]
+    for extra in EXTRA_NODES.get("tabContextMenu", []):
+        anchor = extra["after"]
+        index = next((i + 1 for i, n in enumerate(tab_nodes) if n.get("id") == anchor), len(tab_nodes))
+        tab_nodes.insert(index, extra["node"])
+    fill_missing_labels(tab_nodes)
+
+    strip_options = {
+        "contexts": lambda node_id: TOOLBAR_STRIP_CONTEXTS.get(node_id, ["tabstrip"]),
+        "label": lambda el, multi=False: strip_label(el, entries),
+    }
+    strip_nodes = [
+        c
+        for c in (
+            convert(ch, entries, strip_options)
+            for ch in popup_children("toolbar-context-menu")
+            if ch.attrib.get("id") in TOOLBAR_STRIP_CONTEXTS
+        )
+        if c
+    ]
+    fill_missing_labels(strip_nodes)
+
+    page_scenarios = [
+        {"id": "page", "label": "Page"},
+        {"id": "link", "label": "Link"},
+        {"id": "image", "label": "Image"},
+        {"id": "video", "label": "Video / Audio"},
+        {"id": "selection", "label": "Text selection"},
+        {"id": "editable", "label": "Text input"},
+        {"id": "all", "label": "All items", "all": True},
+    ]
+    menus = [
+        {
+            "id": "page",
+            "label": "Page context menu",
+            "rootId": "contentAreaContextMenu",
+            "selector": "#contentAreaContextMenu",
+            "scenarios": page_scenarios,
+            "nodes": page_nodes,
+        },
+        {
+            "id": "tab",
+            "label": "Tab context menu",
+            "rootId": "tabContextMenu",
+            "selector": "#tabContextMenu",
+            "scenarios": TAB_SCENARIOS,
+            "nodes": tab_nodes,
+        },
+        {
+            "id": "tabstrip",
+            "label": "Tab strip menu",
+            "rootId": "toolbar-context-menu",
+            "selector": "#toolbar-context-menu",
+            "scenarios": TOOLBAR_SCENARIOS,
+            "nodes": strip_nodes,
+        },
+    ]
 
     version = detect_version(firefox_dir)
     output = args.output or Path(__file__).resolve().parent.parent / "src" / "data" / "menu.js"
-    data = {
-        "firefox": version,
-        "scenarios": [
-            {"id": "page", "label": "Page"},
-            {"id": "link", "label": "Link"},
-            {"id": "image", "label": "Image"},
-            {"id": "video", "label": "Video / Audio"},
-            {"id": "selection", "label": "Text selection"},
-            {"id": "editable", "label": "Text input"},
-            {"id": "all", "label": "All items"},
-        ],
-        "nodes": nodes,
-    }
+    scenarios = []
+    for menu in menus:
+        for sc in menu["scenarios"]:
+            flat = {"id": sc["id"], "label": sc["label"], "menu": menu["id"]}
+            if sc.get("all"):
+                flat["all"] = True
+            scenarios.append(flat)
+    data = {"firefox": version, "menus": menus, "scenarios": scenarios}
 
     js = (
         f"// Generated from Firefox {version} browser.xhtml + en-US FTL strings.\n"
@@ -408,7 +723,8 @@ def main():
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(js, encoding="utf-8", newline="\n")
-    print(f"Wrote {output} ({len(nodes)} top-level nodes, Firefox {version})")
+    summary = ", ".join(f"{m['label']}: {len(m['nodes'])}" for m in menus)
+    print(f"Wrote {output} (Firefox {version}; {summary} top-level nodes)")
 
 
 if __name__ == "__main__":

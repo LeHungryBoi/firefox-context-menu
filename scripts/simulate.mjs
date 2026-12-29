@@ -1,12 +1,12 @@
 /* Dev helper: generate userChrome.css from the default profile preset and
-   simulate the page-context menu layout. Usage:
-     node scripts/simulate.mjs          # print visible page menu sequence
+   simulate the managed menu layouts. Usage:
+     node scripts/simulate.mjs          # print visible menu sequences per scenario
      node scripts/simulate.mjs --css    # write generated CSS to stdout
 */
 import { generateCSS } from "../src/css.js";
 import { defaultState } from "../src/state.js";
 import { nativeLayout, cleanupRules } from "../src/separators.js";
-import { MENU_DATA } from "../src/data/menu.js";
+import { getNode, MENU_DATA, getMenu, getNodeMenuId, labelFor, nodeSelector } from "../src/menu-model.js";
 
 const state = defaultState();
 const hiddenIds = new Set(Object.keys(state.hidden).filter((id) => state.hidden[id]));
@@ -14,15 +14,27 @@ const hiddenIds = new Set(Object.keys(state.hidden).filter((id) => state.hidden[
 if (process.argv.includes("--css")) {
   process.stdout.write(generateCSS(state));
 } else {
-  // Simulate every scenario: what stays visible once the preset hides items.
-  for (const scenario of MENU_DATA.scenarios.map((s) => s.id).filter((id) => id !== "all")) {
-    const visible = nativeLayout(scenario).filter((n) => !(n.id && hiddenIds.has(n.id)));
-    const rows = visible.map((n) => (n.type === "separator" ? `SEP ${n.id}` : `${n.type} ${n.id}`));
-    console.log(`\n=== ${scenario} (${rows.length} nodes) ===`);
+  // Simulate every non-all scenario: what stays visible once the preset hides items.
+  for (const sc of MENU_DATA.scenarios.filter((s) => !s.all)) {
+    const menu = getMenu(sc.menu);
+    const visible = nativeLayout(sc.id).filter((n) => !(n.id && hiddenIds.has(n.id)));
+    const rows = visible.map((n) =>
+      n.type === "separator" ? `SEP ${n.id}` : `${n.type} ${n.id} — ${labelFor(n, sc.id)}`
+    );
+    console.log(`\n=== ${menu.label} / ${sc.label} (${rows.length} nodes) ===`);
     console.log(rows.join("\n"));
   }
-  const plan = cleanupRules(hiddenIds);
+
   console.log("\n=== cleanup rules ===");
-  console.log("leading:", plan.leading.join(", "));
-  console.log("pairs:", plan.pairs.map((p) => `${p.keep} > ${p.extra}`).join("\n  "));
+  for (const menu of MENU_DATA.menus) {
+    const menuHidden = new Set([...hiddenIds].filter((id) => getNodeMenuId(id) === menu.id));
+    const plan = cleanupRules(menuHidden, menu.id);
+    const sel = (id) => nodeSelector(getNode(id)) || id;
+    console.log(`\n-- ${menu.label} (${menu.selector})`);
+    console.log("  leading:", plan.leading.map(sel).join(", "));
+    console.log(
+      "  pairs:",
+      plan.pairs.map((p) => `${sel(p.keep)} > ${sel(p.extra)}`).join("\n  ")
+    );
+  }
 }

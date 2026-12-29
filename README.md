@@ -1,7 +1,9 @@
 # Firefox Context Menu Editor
 
-A single-file web app for visually editing Firefox's page right-click menu
-(`#contentAreaContextMenu`): hide/restore items, assign SVG icons, label
+A single-file web app for visually editing three Firefox right-click menus —
+the page context menu (`#contentAreaContextMenu`), the tab context menu
+(`#tabContextMenu`) and the empty vertical-tabs strip menu
+(`#toolbar-context-menu`): hide/restore items, assign SVG icons, label
 separator lines, and tune separator spacing. It generates `userChrome.css`
 and a copyable single-line PowerShell deploy command.
 
@@ -14,7 +16,7 @@ The app is deployed to GitHub Pages on every push to `main`:
 (First deploy: enable Pages once in the repo settings — Settings → Pages →
 Source: "GitHub Actions".)
 
-The final product is **one file**: `dist/index.html` (~86 KB with all CSS and
+The final product is **one file**: `dist/index.html` (~142 KB with all CSS and
 JS inlined). Double-click it in any browser — no server, no install, no
 network access needed.
 
@@ -64,7 +66,7 @@ Reload `dist/index.html` in the browser after each build/watch output.
 deploying before judging the result. Two helpers exist for the verify loop:
 
 ```sh
-# Print the visible menu sequence per context for src/data/default-profile.js
+# Print the visible menu sequence per menu and scenario for src/data/default-profile.js
 node scripts/simulate.mjs
 
 # Write the generated userChrome.css to stdout (deploy without the GUI)
@@ -81,9 +83,11 @@ extensions (e.g. SingleFile) is intentional and must stay.
 ## Using the editor
 
 1. Open `dist/index.html` in a browser (Firefox or Chrome both work; the
-   preview follows Firefox 162's own visibility rules per context).
-2. Pick a **Preview context** (`page`, `link`, `image`, `video`, `selection`,
-   `editable`, or `all`) to see the menu as Firefox shows it in that state.
+   preview follows Firefox 162's own visibility rules per menu and scenario).
+2. Pick a **Preview** entry, grouped by menu: page contexts (`page`, `link`,
+   `image`, `video`, `selection`, `editable`, `all`), tab menu scenarios
+   (`Single tab`, `Multiple tabs`, `All items`) and tab strip scenarios
+   (`Empty tab strip (single tab)`, `Empty tab strip (multiple tabs)`).
 3. **Search menu items…** lists matches while you type; picking one scrolls
    the item into view and highlights it.
 4. **Left-click** an item to select it (click again to deselect),

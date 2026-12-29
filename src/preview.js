@@ -1,8 +1,8 @@
-/* Preview pane: renders the simulated Firefox page context menu. */
+/* Preview pane: renders the simulated Firefox menu for the selected menu/scenario. */
 
 import { el, renderIconElement } from "./dom.js";
 import { NAV_ICONS } from "./icons.js";
-import { MENU_DATA, isCheckLike } from "./menu-model.js";
+import { MENU_DATA, getMenu, getScenario, isCheckLike, labelFor } from "./menu-model.js";
 import { getState, getSelected, isHidden, hasIcon } from "./state.js";
 import { nativeLayout, analyzeScenario } from "./separators.js";
 
@@ -18,9 +18,15 @@ function toggleSelect(ctl, kind, id) {
 
 const ROW_TITLE = "Left-click: select · right-click: hide / restore · click the icon slot to edit the icon";
 
-function visibleNodesForScenario(state) {
-  if (state.scenario === "all") return MENU_DATA.nodes;
-  return nativeLayout(state.scenario);
+function currentScenario(state) {
+  const scenario = getScenario(state.scenario) || MENU_DATA.scenarios[0];
+  const menu = getMenu(scenario.menu) || MENU_DATA.menus[0];
+  return { scenario, menu };
+}
+
+function visibleNodesForScenario(state, scenario, menu) {
+  if (scenario.all) return menu.nodes;
+  return nativeLayout(scenario.id);
 }
 
 export function renderMenu(ctl) {
@@ -29,11 +35,12 @@ export function renderMenu(ctl) {
   const menu = document.getElementById("menu");
   menu.innerHTML = "";
 
-  const scenario = state.scenario;
-  const nodes = visibleNodesForScenario(state);
+  const { scenario, menu: menuInfo } = currentScenario(state);
+  const nodes = visibleNodesForScenario(state, scenario, menuInfo);
   const hiddenIds = new Set(Object.keys(state.hidden).filter((id) => state.hidden[id]));
-  const autoHidden =
-    scenario === "all" ? new Set() : analyzeScenario(scenario, hiddenIds).autoHidden;
+  const autoHidden = scenario.all ? new Set() : analyzeScenario(scenario.id, hiddenIds).autoHidden;
+  const previewTitle = document.getElementById("preview-title");
+  if (previewTitle) previewTitle.textContent = `Preview · ${menuInfo.label}`;
 
   for (const node of nodes) {
     if (node.type === "group") {
@@ -42,7 +49,7 @@ export function renderMenu(ctl) {
       menu.appendChild(renderSeparator(node, state, selected, ctl, autoHidden.has(node.id)));
     } else if (node.type === "menu" || node.type === "item") {
       menu.appendChild(renderMenuItem(node, state, selected, ctl));
-      if (node.type === "menu" && scenario === "all" && node.children && node.children.length) {
+      if (node.type === "menu" && scenario.all && node.children && node.children.length) {
         const block = el("div", { class: "submenu-block" });
         for (const child of node.children) block.appendChild(renderChildNode(child, state, selected, ctl));
         menu.appendChild(block);
@@ -98,6 +105,7 @@ function renderNavGroup(group, state, selected, ctl) {
 
 function renderMenuItem(node, state, selected, ctl) {
   const hidden = isHidden(node.id);
+  const label = labelFor(node, state.scenario);
   const row = el("div", {
     class:
       "menu-row" +
@@ -106,7 +114,7 @@ function renderMenuItem(node, state, selected, ctl) {
       (node.kind ? " check-row-item" : ""),
     "data-item-id": node.id || "",
     role: "menuitem",
-    title: node.id ? `${node.label} — ${ROW_TITLE}` : "",
+    title: node.id ? `${label} — ${ROW_TITLE}` : "",
   });
 
   if (isCheckLike(node)) {
@@ -134,7 +142,7 @@ function renderMenuItem(node, state, selected, ctl) {
     }
   }
 
-  row.appendChild(el("span", { class: "row-label", text: node.label }));
+  row.appendChild(el("span", { class: "row-label", text: label }));
   if (node.badge) {
     row.appendChild(el("span", { class: "row-badge " + node.badge, text: node.badge === "beta" ? "Beta" : "New" }));
   }

@@ -7,17 +7,20 @@
    The CSS rules are position-independent so extension-injected items
    (e.g. SingleFile at the bottom of the menu) do not break them. */
 
-import { MENU_DATA } from "./data/menu.js";
+import { getMenu, getScenario, MENU_DATA, nodeSelector } from "./menu-model.js";
 
-const SCENARIOS = MENU_DATA.scenarios.map((s) => s.id).filter((id) => id !== "all");
+const SCENARIOS = MENU_DATA.scenarios.filter((s) => !s.all).map((s) => s.id);
 const layoutCache = new Map();
 
 /* Top-level nodes Firefox shows in a scenario, after its own separator pass:
    a separator survives only when a visible item followed it since the previous
    separator, and the last visible separator is dropped when nothing follows. */
-export function nativeLayout(scenario) {
-  if (layoutCache.has(scenario)) return layoutCache.get(scenario);
-  const list = MENU_DATA.nodes.filter((node) => Array.isArray(node.contexts) && node.contexts.includes(scenario));
+export function nativeLayout(scenarioId) {
+  if (layoutCache.has(scenarioId)) return layoutCache.get(scenarioId);
+  const scenario = getScenario(scenarioId);
+  const menu = scenario ? getMenu(scenario.menu) : null;
+  const nodes = menu ? menu.nodes : [];
+  const list = nodes.filter((node) => Array.isArray(node.contexts) && node.contexts.includes(scenarioId));
   const out = [];
   let count = 0;
   let lastSepIndex = -1;
@@ -110,33 +113,38 @@ export function analyzeSeparators(hiddenIds) {
 
 const SAFE_ID = /^[A-Za-z][A-Za-z0-9_-]*$/;
 
-/* contexts ["all"] = runtime/pref-gated (Sync's Send to Device, spell
-   suggestions, extensions, ...): may or may not be visible at runtime. */
-function isConditional(node) {
-  return Array.isArray(node.contexts) && node.contexts.length === 1 && node.contexts[0] === "all";
+/* contexts in the menu's "all items" scenario = runtime/pref-gated (Sync's
+   Send to Device, spell suggestions, extensions, ...): may or may not be
+   visible at runtime. */
+function isConditional(node, menu) {
+  const allIds = menu.scenarios.filter((s) => s.all).map((s) => s.id);
+  return Array.isArray(node.contexts) && node.contexts.length === 1 && allIds.includes(node.contexts[0]);
 }
 function visibleInScenario(node, scenario) {
   return Array.isArray(node.contexts) && node.contexts.includes(scenario);
 }
-function canBeVisibleInScenario(node, scenario) {
-  return visibleInScenario(node, scenario) || isConditional(node);
+function canBeVisibleInScenario(node, scenario, menu) {
+  return visibleInScenario(node, scenario) || isConditional(node, menu);
 }
 
-/* Conservative plan for the CSS cleanup rules. Unlike analyzeScenario (which
-   models default prefs for the preview ghosts), this treats every
-   runtime-conditional node as "could be hidden", so rules are emitted for
-   every separator pair / leading separator that could turn into a leftover
-   in any runtime combination (Sync items, extensions, prefs). */
-export function cleanupRules(hiddenIds) {
-  const nodes = MENU_DATA.nodes;
+/* Conservative plan for the CSS cleanup rules of one menu. Unlike
+   analyzeScenario (which models default prefs for the preview ghosts), this
+   treats every runtime-conditional node as "could be hidden", so rules are
+   emitted for every separator pair / leading separator that could turn into a
+   leftover in any runtime combination (Sync items, extensions, prefs). */
+export function cleanupRules(hiddenIds, menuId) {
+  const menu = getMenu(menuId);
+  if (!menu) return { leading: [], pairs: [] };
+  const nodes = menu.nodes;
+  const scenarios = menu.scenarios.filter((s) => !s.all).map((s) => s.id);
   const leading = [];
   const leadingSeen = new Set();
   const pairs = [];
   const pairSeen = new Set();
 
-  const usable = (id) => !!id && SAFE_ID.test(id) && !hiddenIds.has(id);
+  const usable = (node) => !!node.id && !!nodeSelector(node) && !hiddenIds.has(node.id);
 
-  for (const scenario of SCENARIOS) {
+  for (const scenario of scenarios) {
     /* Separators never block adjacency. Any other node can be out of the way
        in this scenario if we hide it or it is not unconditionally visible
        here (other-context or runtime-conditional). */
@@ -145,7 +153,7 @@ export function cleanupRules(hiddenIds) {
 
     for (let j = 0; j < nodes.length; j++) {
       const extra = nodes[j];
-      if (extra.type !== "separator" || !usable(extra.id) || !canBeVisibleInScenario(extra, scenario)) continue;
+      if (extra.type !== "separator" || !usable(extra) || !canBeVisibleInScenario(extra, scenario, menu)) continue;
 
       let beforeHidden = true;
       for (let x = 0; x < j; x++) {
@@ -161,7 +169,7 @@ export function cleanupRules(hiddenIds) {
 
       for (let i = 0; i < j; i++) {
         const keep = nodes[i];
-        if (keep.type !== "separator" || !usable(keep.id) || !canBeVisibleInScenario(keep, scenario)) continue;
+        if (keep.type !== "separator" || !usable(keep) || !canBeVisibleInScenario(keep, scenario, menu)) continue;
         const key = keep.id + ">" + extra.id;
         if (pairSeen.has(key)) continue;
         let betweenHidden = true;

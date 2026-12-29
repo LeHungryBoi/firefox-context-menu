@@ -1,7 +1,9 @@
 # Firefox Context Menu Editor
 
-A static web page that lets you visually edit Firefox's page right-click menu
-(`#contentAreaContextMenu`): hide/restore items, assign SVG icons, add small
+A static web page that lets you visually edit three Firefox right-click menus —
+the page context menu (`#contentAreaContextMenu`), the tab context menu
+(`#tabContextMenu`) and the empty vertical-tabs strip menu
+(`#toolbar-context-menu`): hide/restore items, assign SVG icons, add small
 text or icon labels to separator lines, and tune separator spacing. Deployment
 is done by copying a generated PowerShell script into any PowerShell window
 and restarting Firefox.
@@ -56,9 +58,9 @@ src/
                       (template; build.mjs inlines app.js/app.css into it)
   main.js             bootstrap + controller wiring + toolbar/dialog events
   state.js            persisted editor state, defaults, localStorage, selection
-  menu-model.js       indexes MENU_DATA nodes by id, helpers (getNode, isCheckLike)
-  separators.js       Firefox separator-cleanup model: native layout per context + leftover separators
-  data/menu.js        generated Firefox 162 page context-menu tree (ids, labels, contexts)
+  menu-model.js       indexes MENU_DATA nodes by id across menus, helpers (getNode, getMenu, getScenario, labelFor, nodeSelector, isCheckLike)
+  separators.js       Firefox separator-cleanup model: native layout per scenario + leftover separators per menu
+  data/menu.js        generated Firefox 162 menu trees (page, tab, tab strip): ids, labels, contexts
   data/default-profile.js  personal default configuration loaded as the initial/reset state
   preview.js          renders the simulated menu + interactions (hide, select)
   inspector.js        selection inspector + separator style controls
@@ -110,21 +112,49 @@ state (`generateCSS(state)`).
 
 ### Menu data model
 
-`src/data/menu.js` is generated from Firefox's own `browser.xhtml` markup and
-`en-US` Fluent strings. Each node is one of:
+`src/data/menu.js` is generated from Firefox's own `browser.xhtml` markup,
+`tab-context-menu.js` / `ToolbarContextMenu.sys.mjs` visibility logic and
+`en-US` Fluent strings. Top-level shape:
+
+```js
+MENU_DATA = {
+  firefox, menus: [{
+    id, label, rootId, selector,   // e.g. "tab", "Tab context menu", "#tabContextMenu"
+    scenarios: [{ id, label, all? }],
+    nodes: [...]
+  }],
+  scenarios: [{ id, label, menu, all? }]   // flat list for the preview picker
+}
+```
+
+Each node is one of:
 
 ```js
 { type: "group", id, contexts, children }        // navigation icon row
 { type: "separator", id, contexts }              // null id = anonymous submenu separator
-{ type: "item" | "menu", id, label, contexts, kind?, iconic?, builtinIcon?, children? }
+{ type: "item" | "menu", id, label, contexts, labelMulti?, selector?, dynamic?, kind?, iconic?, builtinIcon?, children? }
 ```
 
-`contexts` lists the preview scenarios (`page`, `link`, `image`, `video`,
-`selection`, `editable`, plus `all` which shows everything including submenu
-children) in which the item is shown. Firefox's real visibility logic is
-context- and user-data-dependent; the preview collapses adjacent/edge
-separators and keeps the first of a run, which approximates the real menu.
-The editor still lets you target every separator via the **All items** preview.
+`contexts` lists the preview scenarios in which the item is shown:
+
+- Page menu: `page`, `link`, `image`, `video`, `selection`, `editable`, plus
+  `all` which shows everything including submenu children.
+- Tab menu: `tab` (single tab), `tab-multi` (multiple tabs selected),
+  `tab-all` (everything, including runtime/pref-gated items and submenu
+  children). Labels follow the classic layout (the default
+  `browser.tabs.contextmenu.altstructure.enabled = false`) with vertical-tabs
+  wording (`New Tab Below`, `Close Tabs Above/Below`, …); `labelMulti` holds
+  the multi-selection wording (`Close 2 Tabs`, `Open in Split View`, …).
+- Tab strip menu (`#toolbar-context-menu` as opened on the empty vertical-tabs
+  sidebar): `tabstrip` and `tabstrip-multi` for single/multiple selected tabs.
+
+Firefox's real visibility logic is context- and user-data-dependent; the
+preview collapses adjacent/edge separators and keeps the first of a run, which
+approximates the real menu. Some items are created at runtime instead of being
+present in `browser.xhtml` (e.g. the tab menu's Share submenu) and carry a
+`selector` instead of relying on an id: the generated CSS targets them with
+that selector (`.share-tab-url-item`). The editor still lets you target every
+separator via the **All items** preview.
 
 To update the menu tree for a new Firefox release:
 
@@ -142,9 +172,11 @@ adds new items or changes visibility.
 
 `css.js` emits only the sections that are configured:
 
-- **Hidden items/separators**: `#contentAreaContextMenu #id { display: none !important; }`.
-  `!important` is needed because Firefox's theme stylesheet would otherwise win
-  over user-origin rules for the same property.
+- **Hidden items/separators**: `#contentAreaContextMenu #id { display: none !important; }`,
+  grouped per menu root (`#tabContextMenu`, `#toolbar-context-menu`). Runtime
+  items use their class selector instead of an id. `!important` is needed
+  because Firefox's theme stylesheet would otherwise win over user-origin
+  rules for the same property.
 - **Vector icons**: non-iconic items get a 16px icon gutter via `.menu-icon`.
   Instead of `content: url(svg)` with `context-fill` (which Firefox only allows
   for `chrome://`/`resource://` URLs, so data URIs render black), icons are
@@ -160,26 +192,38 @@ adds new items or changes visibility.
   encoding. Built-in iconic items (navigation row etc.) get a more specific
   override rule if you assign them a custom icon. Checkbox/radio items are
   skipped because Firefox draws their checkmarks in the same icon slot.
-- **Separators**: `menuseparator` becomes a flex row. `::before` holds an
-  optional label/icon (`--ctx-sep-label`), `::after` draws the line across the
-  remaining width. Text labels use a plain CSS string. Icon labels use the same
-  mask approach on `::before` (`--ctx-sep-mask`, `--ctx-sep-bg: currentColor`,
-  12px box). Style options (gap, thickness, row padding, font size, uppercase)
-  are emitted directly into the rules.
+- **Separators**: `menuseparator` becomes a flex row, scoped to all managed
+  menu roots. `::before` holds an optional label/icon (`--ctx-sep-label`),
+  `::after` draws the line across the remaining width. Text labels use a plain
+  CSS string. Icon labels use the same mask approach on `::before`
+  (`--ctx-sep-mask`, `--ctx-sep-bg: currentColor`, 12px box). Style options
+  (gap, thickness, row padding, font size, uppercase) are emitted directly
+  into the rules.
 
 ### Preview vs. real menu
 
 The preview mirrors the visibility rules of Firefox's own `nsContextMenu.sys.mjs`
-for default prefs, per context scenario:
+for default prefs, per context scenario, and the same idea for the tab menus:
 
-- Each context (page, link, image, video, selection, editable) shows exactly the
-  items Firefox shows there with shipping prefs — e.g. an idle plain page shows
-  Back/Forward/Reload/Bookmark, Save Page As…, Select All, Take Screenshot,
-  Move Section to Mini Window (with its Beta badge), Ask an AI Chatbot, View
-  Page Source, Inspect Accessibility Properties and Inspect. Items that only
-  appear under runtime or pref-gated conditions (PDF viewer, view-source,
-  mailto/tel links, container/split-view, saved logins, DRM media, sync,
-  design mode) live only in the "All items" context.
+- Each page context (page, link, image, video, selection, editable) shows
+  exactly the items Firefox shows there with shipping prefs — e.g. an idle
+  plain page shows Back/Forward/Reload/Bookmark, Save Page As…, Select All,
+  Take Screenshot, Move Section to Mini Window (with its Beta badge), Ask an
+  AI Chatbot, View Page Source, Inspect Accessibility Properties and Inspect.
+  Items that only appear under runtime or pref-gated conditions (PDF viewer,
+  view-source, mailto/tel links, container/split-view, saved logins, DRM
+  media, sync, design mode) live only in the "All items" context.
+- The tab menu scenarios mirror `TabContextMenu.updateContextMenu()` for
+  default prefs (classic layout, vertical tabs, no tab groups, no sync, tab
+  notes off, content sharing off, container tabs/split view/unload on):
+  "Single tab" matches the menu shown when right-clicking a tab, "Multiple
+  tabs" matches the multi-selection variant, and "All items" lists everything
+  including pref-gated twins (pinned, split-view, AI items, Sync, fullscreen,
+  submenu contents). The tab strip scenarios mirror the empty-area menu on
+  the vertical-tabs sidebar (`ToolbarContextMenu`), including the singular /
+  plural twin swap when multiple tabs are selected.
+- WebExtension items appended at runtime (SingleFile, other extensions) are
+  not part of the generated data, same as the page menu preview.
 - Hidden separators are ghosts too — including separators Firefox will hide
   automatically because there are no visible items around them left
   (leading / trailing / stacked runs after your hidden items disappear). The
@@ -191,10 +235,12 @@ for default prefs, per context scenario:
   per-separator leading rules, and `keep`/`extra` duplicate rules that hide
   `extra` only while `keep` is visible with no visible item between them.
   Rule generation is conservative about runtime-conditional items
-  (`contexts: ["all"]`: Sync's Send to Device, prefs, extensions, …): they
-  may appear or vanish at runtime, so `keep`/`extra` pairs are emitted for
-  every combination that could leave a duplicate. Each context therefore
-  keeps exactly the separators it still needs.
+  (`contexts` in the menu's all-items scenario only: Sync's Send to Device,
+  prefs, extensions, …): they may appear or vanish at runtime, so
+  `keep`/`extra` pairs are emitted for every combination that could leave a
+  duplicate. Each context therefore keeps exactly the separators it still
+  needs. Rules are emitted per menu root (`#contentAreaContextMenu`,
+  `#tabContextMenu`, `#toolbar-context-menu`).
 - Left-clicking an item selects it (clicking the selected item again
   deselects); right-clicking hides or restores it (the native context menu is
   intercepted). Clicking a separator selects it; right-clicking hides it.
@@ -215,5 +261,8 @@ for default prefs, per context scenario:
 - Not a WebExtension: standard extensions cannot restyle browser chrome menus.
   The page is intentionally a static local HTML tool plus clipboard PowerShell.
 - Checkbox/radio menu items cannot take custom icons.
+- `#toolbar-context-menu` is shared with other right-click targets (toolbar
+  buttons, sidebar tools, customization mode). Hiding one of its collected
+  items by id (or selector) affects every place that item can appear.
 - If you later want a different apply mechanism (e.g. transient AutoConfig live
   preview), the `css.js` / `state.js` modules can be reused as the shared core.

@@ -10,11 +10,11 @@
   <header class="topbar">
     <div class="brand">
       <h1>Firefox Context Menu Editor</h1>
-      <span class="sub" id="version-sub">Page right-click menu</span>
+      <span class="sub" id="version-sub">Page · tab · tab strip menus</span>
     </div>
     <div class="toolbar">
       <label class="scenario-picker">
-        Preview context
+        Preview
         <select id="scenario"></select>
       </label>
       <button id="btn-reset" class="btn ghost" type="button" title="Clear all hides, icons and separator settings">Reset changes</button>
@@ -28,7 +28,7 @@
   <main class="layout">
     <section class="preview-pane">
       <div class="preview-head">
-        <span>Preview</span>
+        <span id="preview-title">Preview</span>
         <span class="hint">Left-click: select &middot; right-click: hide / restore &middot; click an icon slot to edit its SVG icon &middot; click a separator to give it a label</span>
       </div>
       <div class="search-wrap">
@@ -73,7 +73,7 @@
           <input type="checkbox" id="sep-uppercase">
           Uppercase separator labels
         </label>
-        <p class="hint">Applies to all top-level separators in the page context menu. Leave row padding empty to use Firefox's stock spacing.</p>
+        <p class="hint">Applies to all top-level separators in the managed menus (page, tab and tab strip). Leave row padding empty to use Firefox's stock spacing.</p>
       </div>
 
       <div class="insp-card deploy-help">
