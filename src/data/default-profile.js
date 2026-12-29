@@ -76,6 +76,53 @@ export const DEFAULT_PROFILE = {
     "context-media-mute": P("volume-x"), // Mute
     "context-media-unmute": P("volume"), // Unmute
     "context-video-fullscreen": P("fullscreen"), // Full Screen
+
+    // Tab context menu (#tabContextMenu)
+    "context_openANewTab": P("plus"), // New Tab Below
+    "context_moveTabToNewGroup": P("tab-group"), // Add Tab(s) to New Group
+    "context_moveSplitViewToNewGroup": P("tab-group"), // Add Split View(s) to New Group
+    "context_moveTabToGroup": P("tab-group"), // Add Tab(s) to Group
+    "context_addTabToGroup": P("tab-group"), // Add to Group
+    "context_moveTabToSplitView": P("split-view"), // Add Split View / Open in Split View
+    "context_separateSplitView": P("split-view"), // Separate Split View
+    "context_reloadTab": P("reload"), // Reload Tab
+    "context_reloadSelectedTabs": P("reload"), // Reload Tabs
+    "context_playTab": P("play"), // Play Tab
+    "context_playSelectedTabs": P("play"), // Play Tabs
+    "context_toggleMuteTab": P("volume-x"), // Mute / Unmute Tab
+    "context_toggleMuteSelectedTabs": P("volume-x"), // Mute / Unmute Tabs
+    "context_pinTab": P("pin"), // Pin Tab
+    "context_pinSelectedTabs": P("pin"), // Pin Tabs
+    "context_unpinTab": P("pin"), // Unpin Tab
+    "context_unpinSelectedTabs": P("pin"), // Unpin Tabs
+    "context_unloadTab": P("save"), // Unload Tab
+    "context_duplicateTab": P("copy"), // Duplicate Tab
+    "context_duplicateTabs": P("copy"), // Duplicate Tabs
+    "context_bookmarkTab": P("bookmark"), // Bookmark Tab…
+    "context_bookmarkSelectedTabs": P("bookmark"), // Bookmark Tabs…
+    "context_moveTabOptions": P("move"), // Move Tab / Move Tabs
+    "context_shareTab": P("share"), // Share
+    "context_reopenInContainer": P("container"), // Open in New Container Tab
+    "context_selectAllTabs": P("select-all"), // Select All Tabs
+    "context_shareSelectedTabs": P("share"), // Create Shareable Link
+    "context_closeTab": P("close"), // Close Tab
+    "context_closeDuplicateTabs": P("trash"), // Close Duplicate Tabs
+    "context_closeTabOptions": P("close"), // Close Multiple Tabs
+    "context_closeTabsToTheStart": P("close"), // Close Tabs Above
+    "context_closeTabsToTheEnd": P("close"), // Close Tabs Below
+    "context_closeOtherTabs": P("trash"), // Close Other Tabs
+    "context_undoCloseTab": P("undo"), // Reopen Closed Tab
+
+    // Tab strip menu (#toolbar-context-menu, empty vertical-tabs sidebar)
+    "toolbar-context-openANewTab": P("plus"), // New Tab
+    "toolbar-context-reloadSelectedTab": P("reload"), // Reload Selected Tab
+    "toolbar-context-reloadSelectedTabs": P("reload"), // Reload Selected Tabs
+    "toolbar-context-bookmarkSelectedTab": P("bookmark"), // Bookmark Selected Tab…
+    "toolbar-context-bookmarkSelectedTabs": P("bookmark"), // Bookmark Selected Tabs…
+    "toolbar-context-selectAllTabs": P("select-all"), // Select All Tabs
+    "toolbar-context-undoCloseTab": P("undo"), // Reopen Closed Tab
+    "toolbar-context-customize-sidebar": P("sidebar"), // Customize Sidebar
+    "toolbar-context-toggle-vertical-tabs": P("tabs"), // Turn off Vertical Tabs
   },
   sepLabels: {},
   sepStyle: { gap: 8, thickness: 1, paddingBlock: null, fontSize: 10, uppercase: true },
